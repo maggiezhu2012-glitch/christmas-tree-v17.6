@@ -83,6 +83,7 @@ export function createInteraction(app) {
     function renderInteraction(time) {
         if(!guide)return;
         const lm=app.getLandmarks();
+        guide.classList.toggle('effect-running',app.isLightActive());
         guide.querySelectorAll('.gesture-card').forEach(card=>{
             const c=card.querySelector('canvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
             drawGestureDemo(ctx,card.dataset.pose,time,12,3,126,134);
@@ -110,6 +111,7 @@ export function createInteraction(app) {
             ctx.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=style.color;ctx.fillText(el.textContent,0,0);ctx.restore();
         }
         const unit=c.width/1920, bottom=c.height-28*unit, cw=132*unit,ch=192*unit;
+        ctx.save();if(app.isLightActive())ctx.globalAlpha=.2;
         POSES.forEach(([pose,title,sub],i)=>{
             const x=c.width/2+(i-2.5)*(cw+12*unit),y=bottom-ch;
             ctx.fillStyle='rgba(12,15,16,.85)';ctx.fillRect(x,y,cw,ch);
@@ -117,6 +119,7 @@ export function createInteraction(app) {
             ctx.fillStyle='#ffe4a3';ctx.textAlign='center';ctx.font=`${18*unit}px sans-serif`;
             ctx.fillText(title,x+cw/2,y+148*unit);ctx.font=`${14*unit}px sans-serif`;ctx.fillText(sub,x+cw/2,y+172*unit);
         });
+        ctx.restore();
         const hw=270*unit,hh=220*unit,hx=c.width-hw-28*unit,hy=bottom-hh;
         ctx.fillStyle='rgba(12,15,16,.9)';ctx.fillRect(hx,hy,hw,hh);
         const lm=app.getLandmarks();drawHandSkeleton(ctx,lm||demoHand('open',time),hx+35*unit,hy+12*unit,hw-70*unit,hh-55*unit,!!lm,lm?'#ffe4a3':'#655c43');

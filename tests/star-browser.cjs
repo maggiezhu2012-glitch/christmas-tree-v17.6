@@ -17,7 +17,7 @@ function point(x=0,y=0){
   html=html.replace('            initMediaPipe();','            // QA supplies landmark fixtures instead of the camera model.');
   html=html.replace('const now=performance.now();\n            const result','const now=window.__gestureTime ?? performance.now();\n            const result');
   html=html.replace('function animate() {','function animate() { if(window.__freeze)return;');
-  html=html.replace('        init();','        window.__starCheck={feed:processGestures,get star(){return treeTopStar;},get trail(){return starSweep;},get camera(){return camera;},frameAt:(seconds)=>{window.__freeze=true;starSweep.visible=true;starSweepStarted=clock.elapsedTime;updateStarMagic(starSweepStarted+seconds);composer.render();},resume:()=>{window.__freeze=false;animate();}}; init();');
+  html=html.replace('        init();','        window.__starCheck={feed:processGestures,get star(){return treeTopStar;},get trail(){return starSweep;},get camera(){return camera;},frameAt:(seconds)=>{window.__freeze=true;starSweep.visible=true;starSweepStarted=clock.elapsedTime;updateStarMagic(starSweepStarted+seconds);composer.render();renderInteraction(clock.elapsedTime);},resume:()=>{window.__freeze=false;animate();}}; init();');
   route.fulfill({contentType:'text/html',body:html});
  });
  await page.goto('http://127.0.0.1:8123/',{waitUntil:'networkidle'});
@@ -30,12 +30,13 @@ function point(x=0,y=0){
  const spacing=await page.evaluate(()=>{const {star,camera}=window.__starCheck;star.geometry.computeBoundingBox();const tip=star.localToWorld(star.geometry.boundingBox.max.clone()).project(camera);return {textBottom:document.querySelector('#display-line2').getBoundingClientRect().bottom,starTop:(1-tip.y)*innerHeight/2};});
  console.log('Desktop spacing',spacing);assert.ok(spacing.textBottom+6<spacing.starTop,'Title must remain above the star');
  fs.mkdirSync(path.join(root,'qa'),{recursive:true});await page.screenshot({path:path.join(root,'qa/star-tap.png')});
- await feed(point(),800);await feed(point(0,.16),940);
- assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),true);
+ const launched=await page.evaluate(({up,down})=>{window.__gestureTime=800;window.__starCheck.feed({landmarks:[up]});window.__gestureTime=940;window.__starCheck.feed({landmarks:[down]});return window.__starCheck.trail.visible;},{up:point(),down:point(0,.16)});assert.equal(launched,true);
  const turns=await page.evaluate(()=>{const points=window.__starCheck.trail.userData.curve.points;let angle=0;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];angle+=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);}return {angle,top:points[0].y,bottom:points.at(-1).y};});
  assert.ok(Math.abs(turns.angle-2*Math.PI)<.001);assert.ok(turns.top>turns.bottom);
- await page.evaluate(()=>window.__starCheck.frameAt(3.3));await page.screenshot({path:path.join(root,'qa/star-light-sweep.png')});
- await page.evaluate(()=>window.__starCheck.resume());await page.waitForTimeout(6200);assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),false);
+ const spread=await page.evaluate(()=>{const sample=t=>{window.__starCheck.frameAt(t);const a=window.__starCheck.trail.children[0].geometry.getAttribute('position');const xs=Array.from({length:a.count},(_,i)=>a.getX(i));return Math.max(...xs)-Math.min(...xs);};return [sample(1.42),sample(1.56)];});assert.ok(spread[1]>spread[0]*2,'The end flash must scatter outward');
+ await page.evaluate(()=>window.__starCheck.frameAt(1.8));assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),false,'Light must vanish after the quick burst');
+ await page.evaluate(()=>window.__starCheck.frameAt(.85));await page.waitForTimeout(220);await page.screenshot({path:path.join(root,'qa/star-light-sweep.png')});
+ await page.evaluate(()=>window.__starCheck.resume());await page.waitForTimeout(2100);assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),false);
  await page.setViewportSize({width:390,height:844});await page.reload({waitUntil:'networkidle'});await page.locator('#loader').waitFor({state:'detached'});
  await feed(point(),0);await feed(point(),250);await feed(point(0,.1),350);await feed(point(),500);await page.waitForTimeout(1500);
  const mobileSpacing=await page.evaluate(()=>{const {star,camera}=window.__starCheck;star.geometry.computeBoundingBox();const tip=star.localToWorld(star.geometry.boundingBox.max.clone()).project(camera);return {bottom:document.querySelector('#display-line2').getBoundingClientRect().bottom,top:(1-tip.y)*innerHeight/2};});console.log('Mobile spacing',mobileSpacing);assert.ok(mobileSpacing.bottom+4<mobileSpacing.top);await page.screenshot({path:path.join(root,'qa/star-mobile.png')});assert.equal(await page.locator('.gesture-card').count(),5);

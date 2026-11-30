@@ -40,3 +40,6 @@
  #record-status{max-width:150px;font-size:9px}#record-result{padding:16px}
 }
 @media(max-height:520px){#gesture-guide{bottom:64px;padding:6px;width:300px}.gesture-card canvas{width:40px;height:40px}.gesture-card small{display:none}#live-hand{display:none}}
+
+#gesture-guide{transition:opacity .15s}
+#gesture-guide.effect-running{opacity:0;pointer-events:none}

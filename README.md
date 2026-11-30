@@ -102,3 +102,15 @@ start http://127.0.0.1:8123/index.html
 - `shots/mobile_sheet.png` —— 手机端设置抽屉展开
 - `shots/mobile_focus.png` —— 手机端散开态
 - `shots/mobile_live_pages.png` —— 手机直接访问 GitHub Pages 线上版
+
+
+## 手势引导与录制版（2026-11-30）
+
+- 手势按掌宽归一化，并稳定保持 180ms 才触发，避免远近变化与瞬时抖动误切换。
+- 张开五指散开；握拳成树；拇指食指捏合、其余手指伸开时，抓取离捏合位置最近的可见照片。张开归还，握拳聚合。
+- 下方三张动态线稿示范；右侧实时手部骨架；相机小窗也叠加骨架。相机许可和模型加载仍需要网络与用户授权。
+- 点击「播放圣诞音乐」播放内置铃铛器乐，也可沿用上传音乐。内置曲为传统《We Wish You a Merry Christmas》的自制合成编配，由 tools/make-music.py 生成，不是商业歌手录音。
+- 点击「开始录制」，3 秒准备后录制；再次点击停止，弹出回放与下载。横屏输出 1920×1080，竖屏 1080×1920，按浏览器支持导出 MP4 或 WebM。视频包含场景、标题、示范线稿、实时骨架和音乐，不录摄像头原始画面及麦克风。
+- 录制会提高渲染分辨率；目标采集 30fps，实际流畅度取决于设备性能。录制中切换后台会停止并生成当前片段，避免录到长时间静止画面。
+- 运行：在此目录执行 `python3 -m http.server 8123 --bind 127.0.0.1`，打开 http://127.0.0.1:8123/。保留 index.html、gestures.js、interaction.js、interaction.css、assets/christmas-bells.wav 的相对位置。
+- 回归检查：`node --test tests/gestures.test.cjs`；浏览器检查需安装 Playwright，运行 `node tests/browser.cjs`。

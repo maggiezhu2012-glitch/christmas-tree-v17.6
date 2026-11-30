@@ -25,7 +25,7 @@ function app(mode='TREE') {
   const fn=src.slice(src.indexOf('function processGestures('),src.indexOf('\n\n        window.setupEvents=()=>',src.indexOf('function processGestures(')));
   let now=0,grabs=0;
   const state={mode,hand:{},focusTarget:null};
-  const ctx=vm.createContext({STATE:state,performance:{now:()=>now},Math,
+  const ctx=vm.createContext({STATE:state,starLit:false,performance:{now:()=>now},Math,
     setMode:m=>{state.mode=m;},triggerPhotoGrab:()=>{grabs++;state.mode='FOCUS';},
     updateGestureFeedback:()=>{}});
   const trackerPath=path.join(root,'gestures.js');

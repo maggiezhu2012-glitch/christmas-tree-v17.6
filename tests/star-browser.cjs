@@ -30,7 +30,7 @@ function point(x=0,y=0){
  const spacing=await page.evaluate(()=>{const {star,camera}=window.__starCheck;star.geometry.computeBoundingBox();const tip=star.localToWorld(star.geometry.boundingBox.max.clone()).project(camera);return {textBottom:document.querySelector('#display-line2').getBoundingClientRect().bottom,starTop:(1-tip.y)*innerHeight/2};});
  console.log('Desktop spacing',spacing);assert.ok(spacing.textBottom+6<spacing.starTop,'Title must remain above the star');
  fs.mkdirSync(path.join(root,'qa'),{recursive:true});await page.screenshot({path:path.join(root,'qa/star-tap.png')});
- await page.evaluate(points=>{for(let i=0;i<points.length;i++){window.__gestureTime=800+i*40;window.__starCheck.feed({landmarks:[points[i]]});}},Array.from({length:41},(_,i)=>{const a=i/40*Math.PI*2;return point(.1*Math.cos(a),.1*Math.sin(a));}));
+ await feed(point(),800);await feed(point(0,.16),940);
  assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),true);
  const turns=await page.evaluate(()=>{const points=window.__starCheck.trail.userData.curve.points;let angle=0;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];angle+=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);}return {angle,top:points[0].y,bottom:points.at(-1).y};});
  assert.ok(Math.abs(turns.angle-2*Math.PI)<.001);assert.ok(turns.top>turns.bottom);

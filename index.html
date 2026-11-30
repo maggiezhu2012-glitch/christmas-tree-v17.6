@@ -180,7 +180,7 @@
             #webcam-wrapper { width: 78px; height: 58px; }
             #title-container { top: 4%; }
         }
-    </style><link rel="stylesheet" href="interaction.css?v=star-magic-1"><script src="gestures.js?v=star-magic-1"></script><script type="importmap">
+    </style><link rel="stylesheet" href="interaction.css?v=interaction-fix-1"><script src="gestures.js?v=interaction-fix-1"></script><script type="importmap">
         { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm" } }
     </script></head><body><div id="loader"><div class="spinner"></div><div class="loader-text">SYSTEM INITIALIZING</div></div><div id="canvas-container"></div><div id="title-container"><h1 id="display-line1" class="title-line">Merry</h1><h1 id="display-line2" class="title-line">Christmas</h1></div><div id="ui-layer"><div id="top-right-controls"><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">👁 隐藏界面</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div> 
                 <div class="ui-title-sub">祝福语录</div><div class="control-row"><input type="text" id="input-line1" class="input-glass" placeholder="第一行文字" oninput="updateTextConfig()"><input type="text" id="input-line2" class="input-glass" placeholder="第二行文字" oninput="updateTextConfig()" style="margin-top:2px;"></div><div class="ui-title-sub">字体风格</div><select id="font-select" class="input-glass" onchange="updateTextConfig()"><option value="style1">书法韵味</option><option value="style2">古典衬线</option><option value="style3">优雅手写</option><option value="style4">艺术线条</option><option value="style5">复古重磅</option></select><div class="control-row"><div class="ui-title-sub" style="margin-top:6px;">大小 & 颜色</div><div style="display:flex; gap:8px; align-items:center;"><input type="range" min="50" max="250" value="100" id="slider-fontsize" oninput="updateTextConfig()"><input type="color" id="color-picker" value="#fceea7" oninput="updateTextConfig()" style="width:30px; height:20px; border:none;"></div></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">背景音乐</div><div style="display:flex; gap:8px; margin-bottom:4px;"><button class="elegant-btn" onclick="toggleMusicPlay()" id="play-btn" style="flex:2; font-size:14px;">⏯</button><button class="elegant-btn" onclick="replayMusic()" style="flex:1; font-size:14px;">⟲</button></div><div class="control-row"><span class="control-label" style="text-align:center;">音量调节</span><input type="range" min="0" max="100" value="50" id="slider-volume" oninput="updateVolume(this.value)"></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">粒子控制</div><div class="particle-scroll-container"><div class="control-row"><span class="control-label">装饰密度 (树)</span><input type="range" min="500" max="3000" value="1500" id="slider-tree"></div><div class="control-row"><span class="control-label">星尘密度 (背景)</span><input type="range" min="500" max="5000" value="2500" id="slider-dust"></div><div class="control-row"><span class="control-label">雪花数量</span><input type="range" min="0" max="3000" step="100" value="1500" id="slider-snow-count" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">雪花大小</span><input type="range" min="0.05" max="0.3" step="0.01" value="0.12" id="slider-snow-size" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">下落速度</span><input type="range" min="1.0" max="8.0" step="0.5" value="3.5" id="slider-snow-speed" oninput="updateSnowSpeed(this.value)"></div></div><button class="elegant-btn" style="width:100%; margin-top:8px;" onclick="applyParticleSettings()">⚡ 重置场景</button></div><div class="top-left-panel glass-panel"><div class="ui-title-main">交互中控</div><div class="ui-title-sub">形态切换</div><div class="interaction-grid"><button class="elegant-btn" style="flex:1;" onclick="setMode('TREE')">聚合 (Space)</button><button class="elegant-btn" style="flex:1;" onclick="setMode('SCATTER')">散开 (Z)</button></div><button class="elegant-btn" style="width:100%;" onclick="triggerPhotoGrab()">抓取照片 (X)</button><div class="control-row" style="margin-top:8px;"><span class="control-label">旋转速度 (散开)</span><input type="range" min="0.1" max="5.0" step="0.1" value="1.4" oninput="updateRotationSpeed(this.value)"></div><div class="direction-pad"><div></div><div class="dir-btn" onmousedown="startRotate('up')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▲</div><div></div><div class="dir-btn" onmousedown="startRotate('left')" onmouseup="stopRotate()" onmouseleave="stopRotate()">◀</div><div class="dir-btn" onclick="resetRotation()" style="font-size:10px;">●</div><div class="dir-btn" onmousedown="startRotate('right')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▶</div><div></div><div class="dir-btn" onmousedown="startRotate('down')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▼</div><div></div></div></div></div><div class="bottom-left-panel glass-panel"><div class="ui-title-main" style="font-size:12px; margin-bottom:5px;">资源管理</div><label class="elegant-btn"> + 上传照片 <input type="file" id="file-input" multiple accept="image/*"> </label><button class="elegant-btn" onclick="openDeleteManager()">▣ 管理照片</button><label class="elegant-btn" id="music-upload-label"> ♫ 背景音乐 <input type="file" id="music-input" accept=".mp3,audio/mpeg"> </label><button class="elegant-btn" id="toggle-cam-btn" onclick="toggleCameraDisplay()">📷 隐藏画面</button></div></div><div id="gesture-hint">正在初始化系统...</div><div id="webcam-wrapper"><canvas id="webcam-canvas" width="320" height="240"></canvas><div id="cam-status"></div><div id="cam-msg">摄像头未启动</div><button id="cam-retry" class="cam-retry" title="重试摄像头">重试</button></div><video id="webcam-video" autoplay playsinline muted style="display:none"></video><div id="delete-manager" class="hidden"><div class="manager-title">照片库管理</div><div id="photo-grid"></div><div class="manager-actions"><button class="elegant-btn btn-red glass-panel" onclick="clearAllPhotos()" style="padding: 8px 20px;">清空所有</button><button class="elegant-btn glass-panel" onclick="closeDeleteManager()" style="padding: 8px 20px;">关闭</button></div></div><div id="mobile-bar">
@@ -193,7 +193,7 @@
         import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
         import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { createInteraction } from './interaction.js?v=star-magic-1';
+        import { createInteraction } from './interaction.js?v=interaction-fix-1';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; 
         import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 
@@ -235,7 +235,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 setTimeout(() => applyTextConfig(EXPORTED_DATA.text.fontKey, EXPORTED_DATA.text.line1, EXPORTED_DATA.text.line2, EXPORTED_DATA.text.size, EXPORTED_DATA.text.color), 100);
             }
 
-            initThree(); setupEnvironment(); setupLights(); createTextures(); createParticles(); createDust(); createSnow(); createDefaultPhotos(); setupPostProcessing(); setupEvents(); animate();
+            initThree(); setupEnvironment(); setupLights(); createTextures(); createParticles(); createDust(); createSnow(); setupPostProcessing(); setupEvents(); animate();
             
             const loader = document.getElementById('loader');
             if(loader) { loader.style.opacity = 0; setTimeout(() => loader.remove(), 500); }
@@ -308,7 +308,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 p.mesh.getWorldPosition(pos); 
                 const sp=pos.project(camera); 
                 const d=Math.hypot(sp.x-(pointer ? pointer.x : 0),sp.y-(pointer ? pointer.y : 0));
-                if(sp.z>-1 && sp.z<1 && (pointer || d<CONFIG.interaction.grabRadius)){
+                if(sp.z>-1 && sp.z<1 && Math.abs(sp.x)<1.15 && Math.abs(sp.y)<1.15){
                     if(d<md){md=d;cp=p.mesh;}
                 } 
             }); 
@@ -443,36 +443,39 @@ window.addEventListener('keydown', (e) => {
         function createStarSweep() {
             const points=[];
             for(let i=0;i<=160;i++){
-                const t=i/160,angle=Math.PI/2+t*Math.PI*2,radius=.15+t*(CONFIG.particles.treeRadius+.9);
+                const t=i/160,angle=Math.PI/2+t*Math.PI*2,radius=.15+t*(CONFIG.particles.treeRadius+1.8);
                 points.push(new THREE.Vector3(Math.cos(angle)*radius,CONFIG.particles.treeHeight/2+1.2-t*(CONFIG.particles.treeHeight+1.2),Math.sin(angle)*radius));
             }
             const curve=new THREE.CatmullRomCurve3(points);
             starSweep=new THREE.Group();starSweep.visible=false;starSweep.userData.curve=curve;
-            for(const [radius,opacity] of [[.065,1],[.19,.2]]){
+            for(const [radius,opacity] of [[.16,1],[.48,.32]]){
                 const geo=new THREE.TubeGeometry(curve,160,radius,6,false);
-                const mat=new THREE.MeshBasicMaterial({color:0xffdda0,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+                const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(3,2,.7),transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,toneMapped:false});
                 starSweep.add(new THREE.Mesh(geo,mat));
             }
-            const head=new THREE.Mesh(new THREE.SphereGeometry(.23,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(4,2.6,1),toneMapped:false}));
-            starSweep.add(head);mainGroup.add(starSweep);starSweepStarted=null;
+            const head=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(5,3.5,1.3),depthTest:false,toneMapped:false}));
+            head.renderOrder=12;starSweep.renderOrder=10;starSweep.add(head);mainGroup.add(starSweep);starSweepStarted=null;
+        }
+        function revealStar() {
+            if(!starLit){starLit=true;starLitAt=clock.elapsedTime;treeTopStar.visible=true;treeTopStar.scale.setScalar(1);}
+            starFeedbackName='tap';starFeedbackUntil=performance.now()+1000;
         }
         function updateStarMagic(et) {
             if(starLit){
                 const age=Math.max(0,et-starLitAt);
-                treeTopStar.scale.setScalar(1-Math.exp(-age*8));
+                treeTopStar.scale.setScalar(1+.12*Math.exp(-age*8));
                 treeTopStar.material.emissiveIntensity=1+1.2*Math.exp(-age*3);
             }
             if(starSweepStarted===null)return;
-            const progress=(et-starSweepStarted)/3.2;
+            const progress=(et-starSweepStarted)/4.5;
             if(progress>1.25){starSweep.visible=false;starSweepStarted=null;return;}
-            const from=Math.floor(Math.max(0,progress-.25)*160),to=Math.ceil(Math.min(1,progress)*160);
-            for(let i=0;i<2;i++)starSweep.children[i].geometry.setDrawRange(from*36,Math.max(0,to-from)*36);
+            const to=Math.ceil(Math.min(1,progress)*160),fade=progress<=1?1:Math.max(0,(1.25-progress)/.25);
+            for(let i=0;i<2;i++){starSweep.children[i].geometry.setDrawRange(0,to*36);starSweep.children[i].material.opacity=(i===0?1:.32)*fade;}
             const head=starSweep.children[2];head.visible=progress<=1;
             head.position.copy(starSweep.userData.curve.getPointAt(Math.min(1,progress)));
         }
 
         function createDust(){const g=new THREE.TetrahedronGeometry(0.08,0);const m=new THREE.MeshBasicMaterial({color:0xffeebb,transparent:true,opacity:0.8});for(let i=0;i<CONFIG.particles.dustCount;i++){const ms=new THREE.Mesh(g,m);ms.scale.setScalar(0.5+Math.random());mainGroup.add(ms);particleSystem.push(new Particle(ms,'DUST',true));}}
-        function createDefaultPhotos(){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#050505';x.fillRect(0,0,512,512);x.strokeStyle='#eebb66';x.lineWidth=15;x.strokeRect(20,20,472,472);x.font='500 60px Times New Roman';x.fillStyle='#eebb66';x.textAlign='center';x.fillText("JOYEUX",256,230);x.fillText("NOEL",256,300);createPhotoTexture(c.toDataURL(),'default');}
         function createPhotoTexture(b,id){
             const img=new Image();
             img.decoding='async';
@@ -507,7 +510,7 @@ window.addEventListener('keydown', (e) => {
         }
         function addPhotoToScene(t,id,imgObj){
             const aspect=imgObj.width/imgObj.height; let w=1.2,h=1.2; if(aspect>1)h=w/aspect; else w=h*aspect;
-            const fg=new THREE.BoxGeometry(w+0.2,h+0.2,0.05); const fm=new THREE.MeshStandardMaterial({color:0xbfa06a,metalness:0.35,roughness:0.6,envMapIntensity:0.35,toneMapped:true}); const f=new THREE.Mesh(fg,fm); const pg=new THREE.PlaneGeometry(w,h); const pm=new THREE.MeshBasicMaterial({map:t,toneMapped:false}); pm.color.setRGB(0.85,0.85,0.85); const p=new THREE.Mesh(pg,pm); p.position.z=0.04; const g=new THREE.Group(); g.add(f); g.add(p); const s=0.8; g.scale.set(s,s,s); photoMeshGroup.add(g); const pt=new Particle(g,'PHOTO',false); pt.photoId=id; pt.texture=t; particleSystem.push(pt);
+            const fg=new THREE.BoxGeometry(w+0.2,h+0.2,0.05); const fm=new THREE.MeshStandardMaterial({color:0xbfa06a,metalness:0.35,roughness:0.6,envMapIntensity:0.35,toneMapped:true}); const f=new THREE.Mesh(fg,fm); const pg=new THREE.PlaneGeometry(w,h); const pm=new THREE.MeshBasicMaterial({map:t,toneMapped:false}); pm.color.setRGB(0.85,0.85,0.85); const p=new THREE.Mesh(pg,pm); p.position.z=0.04; const back=new THREE.Mesh(pg,pm); back.position.z=-0.04; back.rotation.y=Math.PI; const g=new THREE.Group(); g.add(f); g.add(p); g.add(back); const s=0.8; g.scale.set(s,s,s); photoMeshGroup.add(g); const pt=new Particle(g,'PHOTO',false); pt.photoId=id; pt.texture=t; particleSystem.push(pt);
         }
         window.applyParticleSettings=()=>{const ph=particleSystem.filter(p=>p.type==='PHOTO');const tr=[];mainGroup.children.forEach(c=>{if(c!==photoMeshGroup)tr.push(c)});tr.forEach(c=>mainGroup.remove(c));particleSystem=[...ph];CONFIG.particles.count=parseInt(document.getElementById('slider-tree').value);CONFIG.particles.dustCount=parseInt(document.getElementById('slider-dust').value);createParticles();createDust();createSnow();};
 
@@ -635,8 +638,7 @@ window.addEventListener('keydown', (e) => {
             const result = gestureTracker.update(lm,now);
             const magic=starGestureTracker.update(lm,result.name,now);
             if(magic==='TAP'){
-                if(!starLit){starLit=true;starLitAt=clock.elapsedTime;treeTopStar.visible=true;}
-                starFeedbackName='tap';starFeedbackUntil=now+1000;
+                revealStar();
             }else if(magic==='CIRCLE'){
                 if(starLit){setMode('TREE');starSweepStarted=clock.elapsedTime;starSweep.visible=true;starFeedbackName='circle';}
                 else starFeedbackName='need-star';
@@ -755,10 +757,11 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             if (surface) {
                 surface.style.touchAction = 'none';
                 const ptrs = new Map();
-                let pinch = 0;
-                surface.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { surface.setPointerCapture(e.pointerId); } catch (_) {} });
+                let pinch = 0, starTap = null;
+                surface.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); starTap=ptrs.size===1?{id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()}:null; try { surface.setPointerCapture(e.pointerId); } catch (_) {} });
                 surface.addEventListener('pointermove', e => {
                     const p = ptrs.get(e.pointerId); if (!p) return;
+                    if(starTap&&Math.hypot(e.clientX-starTap.x,e.clientY-starTap.y)>12)starTap=null;
                     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
                     if (ptrs.size === 1) {
                         STATE.rotation.y += dx * 0.006;
@@ -771,7 +774,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
                         pinch = d;
                     }
                 }, { passive: true });
-                const release = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; };
+                const release = e => { if(e.type==='pointerup'&&starTap&&starTap.id===e.pointerId&&performance.now()-starTap.time<500)revealStar(); starTap=null; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; };
                 ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => surface.addEventListener(n, release));
             }
 

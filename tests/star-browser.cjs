@@ -34,8 +34,8 @@ function point(x=0,y=0){
  assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),true);
  const turns=await page.evaluate(()=>{const points=window.__starCheck.trail.userData.curve.points;let angle=0;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];angle+=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);}return {angle,top:points[0].y,bottom:points.at(-1).y};});
  assert.ok(Math.abs(turns.angle-2*Math.PI)<.001);assert.ok(turns.top>turns.bottom);
- await page.evaluate(()=>window.__starCheck.frameAt(1));await page.screenshot({path:path.join(root,'qa/star-light-sweep.png')});
- await page.evaluate(()=>window.__starCheck.resume());await page.waitForTimeout(4500);assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),false);
+ await page.evaluate(()=>window.__starCheck.frameAt(3.3));await page.screenshot({path:path.join(root,'qa/star-light-sweep.png')});
+ await page.evaluate(()=>window.__starCheck.resume());await page.waitForTimeout(6200);assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),false);
  await page.setViewportSize({width:390,height:844});await page.reload({waitUntil:'networkidle'});await page.locator('#loader').waitFor({state:'detached'});
  await feed(point(),0);await feed(point(),250);await feed(point(0,.1),350);await feed(point(),500);await page.waitForTimeout(1500);
  const mobileSpacing=await page.evaluate(()=>{const {star,camera}=window.__starCheck;star.geometry.computeBoundingBox();const tip=star.localToWorld(star.geometry.boundingBox.max.clone()).project(camera);return {bottom:document.querySelector('#display-line2').getBoundingClientRect().bottom,top:(1-tip.y)*innerHeight/2};});console.log('Mobile spacing',mobileSpacing);assert.ok(mobileSpacing.bottom+4<mobileSpacing.top);await page.screenshot({path:path.join(root,'qa/star-mobile.png')});assert.equal(await page.locator('.gesture-card').count(),5);

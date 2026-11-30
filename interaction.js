@@ -1,5 +1,6 @@
 const CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
-const LABELS = { none:'把完整手掌放入镜头', neutral:'请张开五指、握拳或捏合', open:'张开 · 粒子散开', fist:'握拳 · 聚成圣诞树', pinch:'捏合 · 拉近照片' };
+const POSES=[['open','张开五指','粒子散开'],['fist','握紧拳头','聚成圣诞树'],['pinch','双指捏合','拉近照片'],['tap','食指轻点','点亮星星'],['circle','食指画圈','光绕树身']];
+const LABELS = { point:'食指轻点亮星星，再画圈', tap:'星星亮起 · 再画圈绕光', circle:'光带正沿树身向下绕行', 'need-star':'先轻点，点亮星星', none:'把完整手掌放入镜头', neutral:'请张开五指、握拳或捏合', open:'张开 · 粒子散开', fist:'握拳 · 聚成圣诞树', pinch:'捏合 · 拉近照片' };
 
 function demoHand(pose, time) {
     const hand = Array.from({length:21}, () => ({x:0.5,y:0.55}));
@@ -15,6 +16,13 @@ function demoHand(pose, time) {
         const gap=.025+(1+Math.sin(time*2.5))*.045;
         hand[3]={x:.23,y:.46};hand[4]={x:.31,y:.36};
         hand[6]={x:.38,y:.4};hand[7]={x:.37,y:.29};hand[8]={x:.31+gap,y:.36};
+    }
+    if(pose==='tap'||pose==='circle'){
+        for(const i of [9,13,17]){hand[i+2].y=.66;hand[i+3].y=.77;}
+        hand[3]={x:.33,y:.62};hand[4]={x:.46,y:.67};
+        const dx=pose==='circle'?.09*Math.cos(time*2):0;
+        const dy=pose==='circle'?.09*Math.sin(time*2):.12*Math.pow(Math.max(0,Math.sin(time*3)),4);
+        for(const p of hand){p.x+=dx;p.y+=dy;}
     }
     return hand;
 }
@@ -40,7 +48,7 @@ export function createInteraction(app) {
     function setupInteraction() {
         const panel=document.createElement('section'); panel.id='gesture-guide';panel.setAttribute('aria-label','手势操作示范');
         panel.innerHTML=`<div class="guide-heading"><span>跟着线稿做手势</span><button id="guide-toggle" type="button" aria-expanded="true">收起</button></div>
-          <div class="gesture-cards">${[['open','张开五指','粒子散开'],['fist','握紧拳头','聚成圣诞树'],['pinch','拇指食指捏合','拉近照片 · 张开归还']].map(([pose,title,sub])=>`<div class="gesture-card" data-pose="${pose}"><canvas width="150" height="150" aria-label="${title}示范"></canvas><b>${title}</b><small>${sub}</small></div>`).join('')}</div>
+          <div class="gesture-cards">${POSES.map(([pose,title,sub])=>`<div class="gesture-card" data-pose="${pose}"><canvas width="150" height="150" aria-label="${title}示范"></canvas><b>${title}</b><small>${sub}</small></div>`).join('')}</div>
           <div id="gesture-feedback" role="status">把完整手掌放入镜头</div><div class="gesture-progress"><i></i></div>`;
         document.body.appendChild(panel);guide=panel;
         const live=document.createElement('div');live.id='live-hand';
@@ -93,12 +101,12 @@ export function createInteraction(app) {
             ctx.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=style.color;ctx.fillText(el.textContent,0,0);ctx.restore();
         }
         const unit=c.width/1920, bottom=c.height-28*unit, cw=132*unit,ch=192*unit;
-        ['open','fist','pinch'].forEach((pose,i)=>{
-            const x=c.width/2+(i-1.5)*(cw+12*unit),y=bottom-ch;
+        POSES.forEach(([pose,title,sub],i)=>{
+            const x=c.width/2+(i-2.5)*(cw+12*unit),y=bottom-ch;
             ctx.fillStyle='rgba(12,15,16,.85)';ctx.fillRect(x,y,cw,ch);
             drawHandSkeleton(ctx,demoHand(pose,time),x+20*unit,y+12*unit,cw-40*unit,112*unit);
             ctx.fillStyle='#ffe4a3';ctx.textAlign='center';ctx.font=`${18*unit}px sans-serif`;
-            ctx.fillText(['张开 · 散开','握拳 · 聚合','捏合 · 照片'][i],x+cw/2,y+155*unit);
+            ctx.fillText(title,x+cw/2,y+148*unit);ctx.font=`${14*unit}px sans-serif`;ctx.fillText(sub,x+cw/2,y+172*unit);
         });
         const hw=270*unit,hh=220*unit,hx=c.width-hw-28*unit,hy=bottom-hh;
         ctx.fillStyle='rgba(12,15,16,.9)';ctx.fillRect(hx,hy,hw,hh);

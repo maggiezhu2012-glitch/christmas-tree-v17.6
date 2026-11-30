@@ -75,8 +75,8 @@
         input[type="color"] { -webkit-appearance: none; border: none; width: 100%; height: 16px; cursor: pointer; padding: 0; background: none; }
 
         #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
-        #title-container { position: absolute; top: 10%; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: auto; cursor: move; z-index: 50; transition: color 0.2s; user-select: none; padding: 10px; }
-        .title-line { margin: 0; transition: all 0.2s ease; white-space: nowrap; color: #fceea7; text-shadow: 0 0 30px rgba(255, 255, 255, 0.2); }
+        #title-container { position: absolute; top: 2%; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: auto; cursor: move; z-index: 50; transition: color 0.2s; user-select: none; padding: 10px; }
+        .title-line { margin: 0; line-height: 1; transition: all 0.2s ease; white-space: nowrap; color: #fceea7; text-shadow: 0 0 30px rgba(255, 255, 255, 0.2); }
         .top-left-panel { pointer-events: auto; display: flex; flex-direction: column; gap: 4px; padding: 10px; width: 100%; box-sizing: border-box; }
         .interaction-grid { display: flex; gap: 4px; margin-bottom: 4px; }
         .direction-pad { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.05); }
@@ -120,7 +120,7 @@
             html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
             body { -webkit-user-select: none; user-select: none; }
             #canvas-container { height: 100vh; height: 100dvh; touch-action: none; }
-            #title-container { top: 12%; padding: 6px; cursor: default; }
+            #title-container { top: 8%; padding: 6px; cursor: default; }
             .title-line { white-space: normal; }
 
             #top-right-controls { top: calc(6px + env(safe-area-inset-top)); right: 6px; gap: 6px; }
@@ -210,6 +210,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         };
 
         const STATE = { mode: 'TREE', focusTarget: null, focusType: 0, hand: { detected: false, x: 0, y: 0 }, rotation: { x: 0, y: 0 }, uiVisible: true, cameraVisible: true };
+        let starLit=false, starLitAt=0, starSweep=null, starSweepStarted=null;
         let manualRotateState = { x: 0, y: 0 };
         const FONT_STYLES = { 'style1': { font: "'Ma Shan Zheng', cursive", spacing: "4px", shadow: "2px 2px 8px rgba(180,50,50,0.8)", transform: "none" }, 'style2': { font: "'Cinzel', serif", spacing: "6px", shadow: "0 0 20px rgba(255,215,0,0.5)", transform: "none" }, 'style3': { font: "'Great Vibes', cursive", spacing: "1px", shadow: "0 0 15px rgba(255,200,255,0.7)", transform: "none" }, 'style4': { font: "'Monoton', cursive", spacing: "1px", shadow: "0 0 10px #fff", transform: "none" }, 'style5': { font: "'Abril Fatface', cursive", spacing: "0px", shadow: "0 5px 15px rgba(0,0,0,0.8)", transform: "none" } };
 
@@ -223,7 +224,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         function loadMusicFromDB(){if(EXPORTED_DATA && EXPORTED_DATA.music) return Promise.resolve(dataURLtoBlob(EXPORTED_DATA.music)); if(!db)return Promise.resolve(null);return new Promise(r=>{db.transaction('music',"readonly").objectStore('music').get('bgm').onsuccess=e=>r(e.target.result?e.target.result.data:null)});}
         function dataURLtoBlob(dataurl) { var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n); while(n--){ u8arr[n] = bstr.charCodeAt(n); } return new Blob([u8arr], {type:mime}); }
 
-        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, bgmAudio=new Audio(); bgmAudio.loop=true; bgmAudio.src="assets/christmas-bells.wav"; bgmAudio.volume=0.5; let isMusicPlaying=false;
+        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, treeTopStar, bgmAudio=new Audio(); bgmAudio.loop=true; bgmAudio.src="assets/christmas-bells.wav"; bgmAudio.volume=0.5; let isMusicPlaying=false;
         bgmAudio.addEventListener('play', () => { isMusicPlaying=true; updatePlayBtnUI(true); });
         bgmAudio.addEventListener('pause', () => { isMusicPlaying=false; updatePlayBtnUI(false); });
 
@@ -262,7 +263,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         window.toggleFullScreen=()=> { if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen(); };
         function loadTextConfig() { const s=JSON.parse(localStorage.getItem('v16_text_config')); if(s){ document.getElementById('input-line1').value=s.line1||""; document.getElementById('input-line2').value=s.line2||""; document.getElementById('font-select').value=s.fontKey||"style1"; document.getElementById('slider-fontsize').value=s.size||100; document.getElementById('color-picker').value=s.color||"#fceea7"; applyTextConfig(s.fontKey,s.line1,s.line2,s.size,s.color); } else { document.getElementById('input-line1').value="Merry"; document.getElementById('input-line2').value="Christmas"; applyTextConfig("style1","Merry","Christmas",100,"#fceea7"); } }
         window.updateTextConfig=()=> { const k=document.getElementById('font-select').value, l1=document.getElementById('input-line1').value, l2=document.getElementById('input-line2').value, s=document.getElementById('slider-fontsize').value, c=document.getElementById('color-picker').value; localStorage.setItem('v16_text_config',JSON.stringify({fontKey:k,line1:l1,line2:l2,size:s,color:c})); applyTextConfig(k,l1,l2,s,c); };
-        function applyTextConfig(k,l1,l2,s,c) { const st=FONT_STYLES[k]||FONT_STYLES['style1']; const t1=document.getElementById('display-line1'), t2=document.getElementById('display-line2'), ct=document.getElementById('title-container'); ct.style.fontFamily=st.font; t1.innerText=l1; t2.innerText=l2; t1.style.letterSpacing=st.spacing; t2.style.letterSpacing=st.spacing; t1.style.textShadow=st.shadow; t2.style.textShadow=st.shadow; t1.style.textTransform=st.transform; t2.style.textTransform=st.transform; t1.style.color=c; t2.style.color=c; const fk=(window.IS_MOBILE)?0.34:0.48; t1.style.fontSize=(fk*s)+"px"; t2.style.fontSize=(fk*s)+"px"; }
+        function applyTextConfig(k,l1,l2,s,c) { const st=FONT_STYLES[k]||FONT_STYLES['style1']; const t1=document.getElementById('display-line1'), t2=document.getElementById('display-line2'), ct=document.getElementById('title-container'); ct.style.fontFamily=st.font; t1.innerText=l1; t2.innerText=l2; t1.style.letterSpacing=st.spacing; t2.style.letterSpacing=st.spacing; t1.style.textShadow=st.shadow; t2.style.textShadow=st.shadow; t1.style.textTransform=st.transform; t2.style.textTransform=st.transform; t1.style.color=c; t2.style.color=c; const fk=(window.IS_MOBILE)?0.26:0.48; t1.style.fontSize=(fk*s)+"px"; t2.style.fontSize=(fk*s)+"px"; }
         
         window.toggleMusicPlay=async()=> {
             if(!bgmAudio.src) return;
@@ -423,8 +424,53 @@ window.addEventListener('keydown', (e) => {
             const rm=new THREE.MeshPhysicalMaterial({color:CONFIG.colors.accentRed,metalness:0.3,roughness:0.2,clearcoat:1,emissive:0x330000});
             const cm=new THREE.MeshStandardMaterial({map:caneTexture,roughness:0.4});
             for(let i=0;i<CONFIG.particles.count;i++){const r=Math.random();let m,t;if(r<0.4){m=new THREE.Mesh(bg,grm);t='BOX';}else if(r<0.7){m=new THREE.Mesh(bg,gm);t='GOLD_BOX';}else if(r<0.92){m=new THREE.Mesh(sg,gm);t='GOLD_SPHERE';}else if(r<0.97){m=new THREE.Mesh(sg,rm);t='RED';}else{m=new THREE.Mesh(cg,cm);t='CANE';}const s=0.4+Math.random()*0.5;m.scale.set(s,s,s);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);mainGroup.add(m);particleSystem.push(new Particle(m,t,false));}
-            const st=new THREE.Mesh(new THREE.OctahedronGeometry(1.2,0),new THREE.MeshStandardMaterial({color:0xffdd88,emissive:0xffaa00,emissiveIntensity:1,metalness:1,roughness:0}));st.position.set(0,CONFIG.particles.treeHeight/2+1.2,0);mainGroup.add(st);mainGroup.add(photoMeshGroup);
+            if(treeTopStar){treeTopStar.geometry.dispose();treeTopStar.material.dispose();}
+            if(starSweep)starSweep.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
+            const starShape=new THREE.Shape();
+            for(let i=0;i<10;i++){
+                const angle=Math.PI/2+i*Math.PI/5, radius=i%2===0?1.2:0.52;
+                const x=Math.cos(angle)*radius, y=Math.sin(angle)*radius;
+                if(i===0)starShape.moveTo(x,y);else starShape.lineTo(x,y);
+            }
+            starShape.closePath();
+            const starGeometry=new THREE.ExtrudeGeometry(starShape,{depth:0.25,bevelEnabled:true,bevelThickness:0.08,bevelSize:0.08,bevelSegments:2,steps:1});
+            treeTopStar=new THREE.Mesh(starGeometry,new THREE.MeshStandardMaterial({color:0xffdd88,emissive:0xffaa00,emissiveIntensity:1,metalness:1,roughness:0}));
+            treeTopStar.position.set(0,CONFIG.particles.treeHeight/2+1.2,0);
+            treeTopStar.visible=starLit;
+            mainGroup.add(treeTopStar);mainGroup.add(photoMeshGroup);
+            createStarSweep();
         }
+        function createStarSweep() {
+            const points=[];
+            for(let i=0;i<=160;i++){
+                const t=i/160,angle=Math.PI/2+t*Math.PI*2,radius=.15+t*(CONFIG.particles.treeRadius+.9);
+                points.push(new THREE.Vector3(Math.cos(angle)*radius,CONFIG.particles.treeHeight/2+1.2-t*(CONFIG.particles.treeHeight+1.2),Math.sin(angle)*radius));
+            }
+            const curve=new THREE.CatmullRomCurve3(points);
+            starSweep=new THREE.Group();starSweep.visible=false;starSweep.userData.curve=curve;
+            for(const [radius,opacity] of [[.065,1],[.19,.2]]){
+                const geo=new THREE.TubeGeometry(curve,160,radius,6,false);
+                const mat=new THREE.MeshBasicMaterial({color:0xffdda0,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+                starSweep.add(new THREE.Mesh(geo,mat));
+            }
+            const head=new THREE.Mesh(new THREE.SphereGeometry(.23,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(4,2.6,1),toneMapped:false}));
+            starSweep.add(head);mainGroup.add(starSweep);starSweepStarted=null;
+        }
+        function updateStarMagic(et) {
+            if(starLit){
+                const age=Math.max(0,et-starLitAt);
+                treeTopStar.scale.setScalar(1-Math.exp(-age*8));
+                treeTopStar.material.emissiveIntensity=1+1.2*Math.exp(-age*3);
+            }
+            if(starSweepStarted===null)return;
+            const progress=(et-starSweepStarted)/3.2;
+            if(progress>1.25){starSweep.visible=false;starSweepStarted=null;return;}
+            const from=Math.floor(Math.max(0,progress-.25)*160),to=Math.ceil(Math.min(1,progress)*160);
+            for(let i=0;i<2;i++)starSweep.children[i].geometry.setDrawRange(from*36,Math.max(0,to-from)*36);
+            const head=starSweep.children[2];head.visible=progress<=1;
+            head.position.copy(starSweep.userData.curve.getPointAt(Math.min(1,progress)));
+        }
+
         function createDust(){const g=new THREE.TetrahedronGeometry(0.08,0);const m=new THREE.MeshBasicMaterial({color:0xffeebb,transparent:true,opacity:0.8});for(let i=0;i<CONFIG.particles.dustCount;i++){const ms=new THREE.Mesh(g,m);ms.scale.setScalar(0.5+Math.random());mainGroup.add(ms);particleSystem.push(new Particle(ms,'DUST',true));}}
         function createDefaultPhotos(){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#050505';x.fillRect(0,0,512,512);x.strokeStyle='#eebb66';x.lineWidth=15;x.strokeRect(20,20,472,472);x.font='500 60px Times New Roman';x.fillStyle='#eebb66';x.textAlign='center';x.fillText("JOYEUX",256,230);x.fillText("NOEL",256,300);createPhotoTexture(c.toDataURL(),'default');}
         function createPhotoTexture(b,id){
@@ -560,6 +606,8 @@ window.addEventListener('keydown', (e) => {
         });
         let handLandmarks = null;
         const gestureTracker = new GestureTracker();
+        const starGestureTracker = new StarGestureTracker();
+        let starFeedbackUntil=0,starFeedbackName='point';
         let previewRunning = false;
         function renderWebcamPreview() {
             if (previewRunning) return;
@@ -583,8 +631,18 @@ window.addEventListener('keydown', (e) => {
                 STATE.hand.x = (lm[9].x - 0.5) * 2;
                 STATE.hand.y = (lm[9].y - 0.5) * 2;
             }
-            const result = gestureTracker.update(lm, performance.now());
-            updateGestureFeedback(result);
+            const now=performance.now();
+            const result = gestureTracker.update(lm,now);
+            const magic=starGestureTracker.update(lm,result.name,now);
+            if(magic==='TAP'){
+                if(!starLit){starLit=true;starLitAt=clock.elapsedTime;treeTopStar.visible=true;}
+                starFeedbackName='tap';starFeedbackUntil=now+1000;
+            }else if(magic==='CIRCLE'){
+                if(starLit){setMode('TREE');starSweepStarted=clock.elapsedTime;starSweep.visible=true;starFeedbackName='circle';}
+                else starFeedbackName='need-star';
+                starFeedbackUntil=now+1400;
+            }
+            updateGestureFeedback(now<starFeedbackUntil?{name:starFeedbackName,progress:1}:result);
             if (result.action === 'GRAB' && STATE.mode !== 'FOCUS') {
                 const center = { x: 1 - (lm[4].x + lm[8].x), y: 1 - (lm[4].y + lm[8].y) };
                 triggerPhotoGrab(center);
@@ -641,6 +699,8 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             else{if(STATE.mode==='TREE'){STATE.rotation.y+=0.3*dt;STATE.rotation.x+=(0-STATE.rotation.x)*2.0*dt;}else STATE.rotation.y+=0.1*dt;}
             
             mainGroup.rotation.y=STATE.rotation.y;mainGroup.rotation.x=STATE.rotation.x;
+            treeTopStar.quaternion.copy(mainGroup.quaternion).invert();
+            updateStarMagic(et);
             particleSystem.forEach(p=>p.update(dt,STATE.mode,STATE.focusTarget));
             composer.render();
             renderInteraction(et);

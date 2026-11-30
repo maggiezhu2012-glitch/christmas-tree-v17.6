@@ -12,6 +12,7 @@ globalThis.GestureTracker = class GestureTracker {
         let name = 'neutral';
         // A fist wins over fingertip proximity; its thumb often touches its index.
         if (extended === 0) name = 'fist';
+        else if (extended === 1 && fingers[0]) name = 'point';
         else if (pinch < (this.candidate === 'pinch' ? 0.38 : 0.25) && fingers.slice(1).filter(Boolean).length >= 2) name = 'pinch';
         else if (extended >= 4 && pinch > 0.45) name = 'open';
         if (name !== this.candidate) { this.candidate = name; this.since = now; }
@@ -22,5 +23,48 @@ globalThis.GestureTracker = class GestureTracker {
             action = { fist: 'TREE', open: 'SCATTER', pinch: 'GRAB' }[name] || null;
         }
         return { name, action, progress };
+    }
+};
+
+globalThis.StarGestureTracker = class StarGestureTracker {
+    constructor() { this.reset(); this.lastCircle = -Infinity; }
+    reset() { this.origin = null; this.down = null; this.path = []; this.entered = 0; }
+    update(lm, pose, now) {
+        if (!lm || pose !== 'point') { this.reset(); return null; }
+        const tip = { x: lm[8].x, y: lm[8].y, t: now };
+        const palm = Math.max(Math.hypot(lm[0].x-lm[9].x,lm[0].y-lm[9].y),Math.hypot(lm[5].x-lm[17].x,lm[5].y-lm[17].y),.001);
+        if (!this.origin) { this.origin=tip;this.entered=now; }
+        let action=null;
+        if (now-this.entered<180) this.origin=tip;
+        else if (this.down===null && tip.y-this.origin.y>palm*.18 && Math.abs(tip.x-this.origin.x)<palm*.3) this.down=now;
+        else if (this.down!==null) {
+            if (now-this.down>650 || Math.abs(tip.x-this.origin.x)>palm*.4) {this.down=null;this.origin=tip;}
+            else if (tip.y-this.origin.y<palm*.1) {action='TAP';this.down=null;this.origin=tip;}
+        }
+        const previous=this.path[this.path.length-1];
+        if (!previous || Math.hypot(tip.x-previous.x,tip.y-previous.y)>palm*.025) this.path.push(tip);
+        this.path=this.path.filter(p=>now-p.t<4000);
+        if (this.path.length>=12 && now-this.lastCircle>1800) {
+            // Ignore approach motion before the circular stroke itself.
+            for(let skip=0;skip<=this.path.length-12;skip++){
+            const path=this.path.slice(skip);
+            const xs=path.map(p=>p.x),ys=path.map(p=>p.y);
+            const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+            const w=maxX-minX,h=maxY-minY,cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+            if (w>palm*.45 && h>palm*.45 && Math.max(w/h,h/w)<2.2) {
+                let angle=0;
+                for(let i=1;i<path.length;i++) {
+                    const a=path[i-1],b=path[i];
+                    const ax=a.x-cx,ay=a.y-cy,bx=b.x-cx,by=b.y-cy;
+                    angle+=Math.atan2(ax*by-ay*bx,ax*bx+ay*by);
+                }
+                const first=path[0],radius=(w+h)/4;
+                if (Math.abs(angle)>5.5 && Math.hypot(tip.x-first.x,tip.y-first.y)<radius*.65 && now-first.t>500) {
+                    action='CIRCLE';this.lastCircle=now;this.path=[tip];this.origin=tip;this.down=null;break;
+                }
+            }
+            }
+        }
+        return action;
     }
 };

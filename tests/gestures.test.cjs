@@ -30,7 +30,7 @@ function app(mode='TREE') {
     updateGestureFeedback:()=>{}});
   const trackerPath=path.join(root,'gestures.js');
   if(fs.existsSync(trackerPath)) vm.runInContext(fs.readFileSync(trackerPath,'utf8'),ctx);
-  vm.runInContext('let handLandmarks=null; const gestureTracker=globalThis.GestureTracker ? new GestureTracker() : null;\n'+fn,ctx);
+  vm.runInContext('let handLandmarks=null,starFeedbackUntil=0,starFeedbackName="point"; const starGestureTracker=new StarGestureTracker(); const gestureTracker=globalThis.GestureTracker ? new GestureTracker() : null;\n'+fn,ctx);
   return {state,get grabs(){return grabs;}, feed(pose,scale=1,duration=350){
     for(let t=0;t<=duration;t+=50){now+=50;ctx.input={landmarks:pose?[hand(pose,scale)]:[]};vm.runInContext('processGestures(input)',ctx);}
   }};

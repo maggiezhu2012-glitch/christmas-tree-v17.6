@@ -114,3 +114,9 @@ start http://127.0.0.1:8123/index.html
 - 录制会提高渲染分辨率；目标采集 30fps，实际流畅度取决于设备性能。录制中切换后台会停止并生成当前片段，避免录到长时间静止画面。
 - 运行：在此目录执行 `python3 -m http.server 8123 --bind 127.0.0.1`，打开 http://127.0.0.1:8123/。保留 index.html、gestures.js、interaction.js、interaction.css、assets/christmas-bells.wav 的相对位置。
 - 回归检查：`node --test tests/gestures.test.cjs`；浏览器检查需安装 Playwright，运行 `node tests/browser.cjs`。
+
+### 食指星星魔法
+
+初始隐藏树顶五角星。只伸出食指，向下小幅轻点并回到原位，即可点亮星星；随后用食指在画面里画完整一圈，触发从树顶沿树身向下的一周金色螺旋流光。顺、逆时针都可，半圈与直线晃动不会触发。五角星保持朝向镜头，祝福文字位于星星上方；这两个手势也有动态线稿，并进入录制画面。原有背景音乐保持不变。
+
+检查：`node --test tests/gestures.test.cjs tests/star-gestures.test.cjs`；安装 Playwright 后可运行 `node tests/star-browser.cjs` 检查完整交互。

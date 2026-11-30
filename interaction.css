@@ -1,10 +1,10 @@
 #gesture-guide,#live-hand{position:fixed;z-index:25;background:rgba(12,15,16,.88);border:1px solid rgba(212,175,55,.28);border-radius:12px;color:#ffe4a3;font-family:'Microsoft YaHei',sans-serif;box-sizing:border-box}
-#gesture-guide{bottom:38px;left:50%;transform:translateX(-50%);width:408px;padding:12px}
+#gesture-guide{bottom:38px;left:50%;transform:translateX(-50%);width:560px;padding:12px}
 .guide-heading{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px;margin-bottom:8px}
 #guide-toggle{background:none;border:0;color:#b8a778;font:inherit;cursor:pointer;padding:4px 8px}
-.gesture-cards{display:flex;gap:8px}
+.gesture-cards{display:flex;gap:4px}
 .gesture-card{flex:1;min-width:0;border:1px solid transparent;border-radius:8px;text-align:center;padding:3px 0 8px;transition:background .2s,border-color .2s}
-.gesture-card canvas{display:block;width:82px;height:82px;margin:auto}
+.gesture-card canvas{display:block;width:70px;height:70px;margin:auto}
 .gesture-card b{display:block;font-size:11px;font-weight:500;margin:3px 0 5px}
 .gesture-card small{display:block;color:#b7ac92;font-size:9px;white-space:nowrap}
 .gesture-card.recognized{border-color:#d4af37;background:rgba(212,175,55,.13)}
@@ -28,11 +28,11 @@
 #record-result video{display:block;width:100%;max-height:65vh;background:#000;border-radius:6px}
 .result-actions{display:flex;gap:12px;margin-top:18px}
 .result-actions>*{padding:10px 18px;font-size:12px}
-@media(max-width:1000px){#gesture-guide{width:330px}.gesture-card canvas{width:64px;height:64px}.gesture-card small{font-size:8px}}
+@media(max-width:1000px){#gesture-guide{width:440px}.gesture-card canvas{width:64px;height:64px}.gesture-card small{font-size:8px}}
 @media(max-width:760px),(hover:none) and (pointer:coarse){
  #gesture-guide{bottom:calc(91px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 24px));padding:8px;z-index:22}
  #gesture-guide.collapsed{width:250px}
- .gesture-card canvas{width:48px;height:48px}.gesture-card b{font-size:10px}.guide-heading{margin-bottom:2px}
+ .gesture-card canvas{width:42px;height:42px}.gesture-card b{font-size:9px}.guide-heading{margin-bottom:2px}
  #gesture-feedback{margin-top:5px;font-size:10px}
  #live-hand{top:calc(84px + env(safe-area-inset-top));bottom:auto;left:6px;right:auto;width:96px;padding-top:4px}
  #live-hand span{font-size:7px;letter-spacing:0}#live-hand canvas{width:96px;height:72px}

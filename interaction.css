@@ -1,30 +1,30 @@
-#gesture-guide,#live-hand{position:fixed;z-index:25;background:rgba(12,15,16,.88);border:1px solid rgba(212,175,55,.28);border-radius:12px;color:#ffe4a3;font-family:'Microsoft YaHei',sans-serif;box-sizing:border-box}
+#gesture-guide,#live-hand{position:fixed;z-index:25;background:rgba(12,15,16,.88);border:1px solid rgba(152,190,255,.28);border-radius:12px;color:#d4e7ff;font-family:'Microsoft YaHei',sans-serif;box-sizing:border-box}
 #gesture-guide{bottom:38px;left:50%;transform:translateX(-50%);width:560px;padding:12px}
 .guide-heading{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px;margin-bottom:8px}
-#guide-toggle{background:none;border:0;color:#b8a778;font:inherit;cursor:pointer;padding:4px 8px}
+#guide-toggle{background:none;border:0;color:#b7bedc;font:inherit;cursor:pointer;padding:4px 8px}
 .gesture-cards{display:flex;gap:4px}
 .gesture-card{flex:1;min-width:0;border:1px solid transparent;border-radius:8px;text-align:center;padding:3px 0 8px;transition:background .2s,border-color .2s}
 .gesture-card canvas{display:block;width:70px;height:70px;margin:auto}
 .gesture-card b{display:block;font-size:11px;font-weight:500;margin:3px 0 5px}
-.gesture-card small{display:block;color:#b7ac92;font-size:9px;white-space:nowrap}
-.gesture-card.recognized{border-color:#d4af37;background:rgba(212,175,55,.13)}
-#gesture-feedback{font-size:11px;text-align:center;margin-top:10px;color:#f2deb3;min-height:16px}
-.gesture-progress{height:2px;background:#343023;margin:7px 16px 0;border-radius:2px;overflow:hidden}
-.gesture-progress i{display:block;width:0;height:100%;background:#e6c26c;transition:width .08s}
+.gesture-card small{display:block;color:#aab6d0;font-size:9px;white-space:nowrap}
+.gesture-card.recognized{border-color:#98c8ff;background:rgba(152,190,255,.13)}
+#gesture-feedback{font-size:11px;text-align:center;margin-top:10px;color:#d9ddff;min-height:16px}
+.gesture-progress{height:2px;background:#28334d;margin:7px 16px 0;border-radius:2px;overflow:hidden}
+.gesture-progress i{display:block;width:0;height:100%;background:#e4b5ed;transition:width .08s}
 #gesture-guide.collapsed .gesture-cards{display:none}
 #gesture-guide.collapsed{width:260px}
 #live-hand{bottom:154px;right:15px;width:160px;padding:8px 0 0;text-align:center}
-#live-hand span{font-size:9px;color:#c1b18d;letter-spacing:1px}
+#live-hand span{font-size:9px;color:#b1c7e4;letter-spacing:1px}
 #live-hand canvas{display:block;width:160px;height:120px}
 #record-controls{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #record-controls button{padding:8px 12px;min-width:130px;font-size:11px}
-#record-status{font:10px/1.5 sans-serif;color:#c2b696;max-width:185px;text-align:right;text-shadow:0 1px 3px #000}
+#record-status{font:10px/1.5 sans-serif;color:#b1c2db;max-width:185px;text-align:right;text-shadow:0 1px 3px #000}
 #record-start.recording{color:#ffaaaa;border-color:#e76767}
 #record-controls button:disabled{opacity:.5;cursor:wait}
-#record-result{width:min(860px,90vw);padding:24px;background:#111413;color:#fff1c1;border:1px solid #77643b;border-radius:14px;font-family:sans-serif}
+#record-result{width:min(860px,90vw);padding:24px;background:#111413;color:#e9e5ff;border:1px solid #647fa6;border-radius:14px;font-family:sans-serif}
 #record-result::backdrop{background:rgba(0,0,0,.86)}
 #record-result h2{font-size:20px;font-weight:500;margin:0 0 10px}
-#record-details{font-size:12px;color:#c5bda6;line-height:1.7}
+#record-details{font-size:12px;color:#bcc8df;line-height:1.7}
 #record-result video{display:block;width:100%;max-height:65vh;background:#000;border-radius:6px}
 .result-actions{display:flex;gap:12px;margin-top:18px}
 .result-actions>*{padding:10px 18px;font-size:12px}

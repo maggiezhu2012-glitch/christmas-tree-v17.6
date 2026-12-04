@@ -28,7 +28,7 @@ function demoHand(pose, time) {
     return hand;
 }
 
-export function drawHandSkeleton(ctx, lm, x, y, w, h, mirror=false, color='#ffe4a3') {
+export function drawHandSkeleton(ctx, lm, x, y, w, h, mirror=false, color='#d4e7ff') {
     if (!lm) return;
     const point = i => [x+(mirror?1-lm[i].x:lm[i].x)*w, y+lm[i].y*h];
     ctx.save(); ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(1.5,w/110);ctx.lineCap='round';ctx.lineJoin='round';
@@ -46,10 +46,10 @@ function drawGestureDemo(ctx,pose,time,x,y,w,h) {
     }
     drawHandSkeleton(ctx,demoHand(pose,time),x,y,w,h);
     if(pose==='swipe'){
-        ctx.save();ctx.strokeStyle='#ffe4a3';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.97);ctx.lineTo(x+w*.8,y+h*.97);ctx.lineTo(x+w*.72,y+h*.91);ctx.stroke();ctx.restore();
+        ctx.save();ctx.strokeStyle='#d4e7ff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.97);ctx.lineTo(x+w*.8,y+h*.97);ctx.lineTo(x+w*.72,y+h*.91);ctx.stroke();ctx.restore();
     }
     if(pose==='pull'){
-        ctx.save();ctx.strokeStyle='#ffe4a3';ctx.lineWidth=Math.max(1.5,w/65);ctx.lineCap='round';ctx.beginPath();
+        ctx.save();ctx.strokeStyle='#d4e7ff';ctx.lineWidth=Math.max(1.5,w/65);ctx.lineCap='round';ctx.beginPath();
         ctx.moveTo(x+w*.93,y+h*.18);ctx.lineTo(x+w*.93,y+h*.8);
         ctx.moveTo(x+w*.85,y+h*.7);ctx.lineTo(x+w*.93,y+h*.8);ctx.lineTo(x+w*1.01,y+h*.7);ctx.stroke();ctx.restore();
     }
@@ -100,7 +100,7 @@ export function createInteraction(app) {
         });
         const ctx=liveCanvas.getContext('2d');ctx.clearRect(0,0,320,240);
         if(hands.length)hands.forEach(lm=>drawHandSkeleton(ctx,lm,0,0,320,240,true));
-        else {drawHandSkeleton(ctx,demoHand('open',time),70,10,180,210,false,'#655c43');ctx.fillStyle='#b6a98b';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('等待手掌进入镜头',160,230);}
+        else {drawHandSkeleton(ctx,demoHand('open',time),70,10,180,210,false,'#4c5873');ctx.fillStyle='#a6b7d4';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('等待手掌进入镜头',160,230);}
         const text=LABELS[feedback.name];if($('gesture-feedback').textContent!==text)$('gesture-feedback').textContent=text;
         guide.querySelector('.gesture-progress i').style.width=`${feedback.progress*100}%`;
         if(recordCanvas&&(starting||(recorder&&recorder.state==='recording'))&&performance.now()-lastFrame>=1000/30){
@@ -125,15 +125,15 @@ export function createInteraction(app) {
             const x=c.width/2+(i-POSES.length/2)*(cw+12*unit),y=bottom-ch;
             ctx.fillStyle='rgba(12,15,16,.85)';ctx.fillRect(x,y,cw,ch);
             drawGestureDemo(ctx,pose,time,x+20*unit,y+12*unit,cw-40*unit,112*unit);
-            ctx.fillStyle='#ffe4a3';ctx.textAlign='center';ctx.font=`${18*unit}px sans-serif`;
+            ctx.fillStyle='#d4e7ff';ctx.textAlign='center';ctx.font=`${18*unit}px sans-serif`;
             ctx.fillText(title,x+cw/2,y+148*unit);ctx.font=`${14*unit}px sans-serif`;ctx.fillText(sub,x+cw/2,y+172*unit);
         });
         ctx.restore();
         const hw=270*unit,hh=220*unit,hx=c.width-hw-28*unit,hy=bottom-hh;
         ctx.fillStyle='rgba(12,15,16,.9)';ctx.fillRect(hx,hy,hw,hh);
-        const hands=app.getLandmarks();(hands.length?hands:[demoHand('open',time)]).forEach(lm=>drawHandSkeleton(ctx,lm,hx+35*unit,hy+12*unit,hw-70*unit,hh-55*unit,!!hands.length,hands.length?'#ffe4a3':'#655c43'));
-        ctx.fillStyle='#ffe4a3';ctx.font=`${16*unit}px sans-serif`;ctx.textAlign='center';ctx.fillText(LABELS[feedback.name],hx+hw/2,hy+hh-16*unit);
-        if(countdown){ctx.fillStyle='#fff1c1';ctx.font=`${130*unit}px sans-serif`;ctx.fillText(String(countdown),c.width/2,c.height/2);}
+        const hands=app.getLandmarks();(hands.length?hands:[demoHand('open',time)]).forEach(lm=>drawHandSkeleton(ctx,lm,hx+35*unit,hy+12*unit,hw-70*unit,hh-55*unit,!!hands.length,hands.length?'#d4e7ff':'#4c5873'));
+        ctx.fillStyle='#d4e7ff';ctx.font=`${16*unit}px sans-serif`;ctx.textAlign='center';ctx.fillText(LABELS[feedback.name],hx+hw/2,hy+hh-16*unit);
+        if(countdown){ctx.fillStyle='#e9e5ff';ctx.font=`${130*unit}px sans-serif`;ctx.fillText(String(countdown),c.width/2,c.height/2);}
     }
 
     async function startRecording() {

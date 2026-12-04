@@ -13,19 +13,19 @@ export function createFilmingVisuals(THREE,scene,mainGroup,config){
         positions.set(scatter.toArray(),i*3);seeds.push(scatter);
     }
     geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
-    const strand=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xe6ad55,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    const strand=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0x9fc9ff,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
     const lights=new THREE.Points(geometry,new THREE.PointsMaterial({map:glow,size:.65,vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
     lights.frustumCulled=false;strand.frustumCulled=false;const group=new THREE.Group();group.name='filming-light-strand';group.add(strand,lights);mainGroup.add(group);
     const heartCanvas=document.createElement('canvas');heartCanvas.width=256;heartCanvas.height=256;
     const ctx=heartCanvas.getContext('2d'),warm=ctx.createLinearGradient(0,38,0,225);
-    warm.addColorStop(0,'#ffd28a');warm.addColorStop(.3,'#ff8e70');warm.addColorStop(.7,'#d84b46');warm.addColorStop(1,'#9b283b');
-    ctx.shadowColor='#ffb65b';ctx.shadowBlur=19;ctx.fillStyle=warm;ctx.beginPath();ctx.moveTo(128,76);
+    warm.addColorStop(0,'#ffe3a1');warm.addColorStop(.3,'#ffb4be');warm.addColorStop(.7,'#ef79a7');warm.addColorStop(1,'#c54d87');
+    ctx.shadowColor='#ffcfab';ctx.shadowBlur=19;ctx.fillStyle=warm;ctx.beginPath();ctx.moveTo(128,76);
     ctx.bezierCurveTo(102,28,38,37,35,89);ctx.bezierCurveTo(31,145,88,184,128,218);
     ctx.bezierCurveTo(167,184,225,144,221,88);ctx.bezierCurveTo(218,37,154,27,128,76);ctx.closePath();ctx.fill();
     ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,221,160,.85)';ctx.lineWidth=2.5;ctx.stroke();
     const heartTexture=new THREE.CanvasTexture(heartCanvas);heartTexture.colorSpace=THREE.SRGBColorSpace;
-    const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTexture,color:new THREE.Color(1.15,1,.9),transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
-    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xf8a35d,transparent:true,opacity:.27,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false}));
+    const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTexture,color:new THREE.Color(1,1,1),transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xffb4c0,transparent:true,opacity:.27,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false}));
     const heartGroup=new THREE.Group();heartGroup.name='heart-finale';heartGroup.position.set(0,2,13);heartGroup.renderOrder=20;halo.scale.setScalar(9);heartGroup.add(halo,heart);heartGroup.visible=false;scene.add(heartGroup);
     let heartStart=-Infinity;
     return {
@@ -45,7 +45,8 @@ export function createFilmingVisuals(THREE,scene,mainGroup,config){
                 position.setXYZ(i,position.getX(i)+(x-position.getX(i))*weight,position.getY(i)+(y-position.getY(i))*weight,position.getZ(i)+(z-position.getZ(i))*weight);
                 const pulse=.32+.42*Math.pow(.5+.5*Math.sin(t*16-time*1.1),2);
                 const strength=mode==='HEART'?pulse*(1+.12*Math.sin((time-heartStart)*4.1)):pulse;
-                color.setXYZ(i,strength*1.4,strength*.83,strength*.3);
+                const pink=.5+.5*Math.sin(t*Math.PI*4+time*.25);
+                color.setXYZ(i,strength*(.5+.8*pink),strength*(1.05-.4*pink),strength*1.5);
             }
             position.needsUpdate=true;color.needsUpdate=true;
             const opacity=formed?(mode==='FLOAT'?.12:.21):0;

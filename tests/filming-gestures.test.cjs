@@ -29,3 +29,12 @@ test('a single scissors and an open palm do not trigger fireworks',()=>assert.ok
 test('adding the second scissors can upgrade the blossom finale',()=>{const g=tracker();hold(g,[peaceHand()]);assert.deepEqual(hold(g,doublePeace(),900),['FIREWORKS']);});
 test('a clear fist can stop fireworks',()=>{const g=tracker();hold(g,doublePeace());assert.deepEqual(hold(g,[hand('fist')],900),['TREE']);});
 test('both scissors recognize at smaller mobile hand scale',()=>assert.deepEqual(hold(tracker(),doublePeace(.35)),['FIREWORKS']));
+function tiltedPeace(){const lm=peaceHand();lm[14].y=.72;lm[16].y=.58;lm[18].y=.74;lm[20].y=.58;return lm;}
+test('folded knuckles tilted toward the camera still count as a V sign',()=>assert.deepEqual(hold(tracker(),[peaceHand(),tiltedPeace()]),['FIREWORKS']));
+test('the second V can arrive slightly later without first blooming',()=>{const g=tracker();assert.deepEqual([...hold(g,[peaceHand()],0,500,100),...hold(g,doublePeace(),600,800,100)],['FIREWORKS']);});
+test('brief alternating loss of the second hand still triggers fireworks',()=>{const g=tracker(),events=[];for(let t=0;t<=1200;t+=100){const r=g.update(t%200===0?doublePeace():[peaceHand()],t);if(r.action)events.push(r.action);}assert.deepEqual(events,['FIREWORKS']);});
+test('a two-hand V session cannot turn into flowers when one hand is lost',()=>{const g=tracker();hold(g,doublePeace());assert.ok(!hold(g,[peaceHand()],900,6000).includes('BLOSSOM'));});
+test('flowers can be used again after both hands leave the camera',()=>{const g=tracker();hold(g,doublePeace());g.update([],5000);g.update([],5500);assert.deepEqual(hold(g,[peaceHand()],5700),['BLOSSOM']);});
+test('one noisy glimpse of two V signs cannot invent a fireworks trigger',()=>{const g=tracker();g.update(doublePeace(),0);assert.deepEqual(hold(g,[peaceHand()],100,1200,100),[]);});
+test('both V signs still work with slower mobile detection frames',()=>assert.deepEqual(hold(tracker(),doublePeace(.5),0,1200,300),['FIREWORKS']));
+test('V signs also work when curled middle joints overlap their knuckles in the image',()=>{const lm=peaceHand();lm[14].y=.56;lm[18].y=.56;assert.deepEqual(hold(tracker(),[peaceHand(),lm]),['FIREWORKS']);});

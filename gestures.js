@@ -54,13 +54,13 @@ globalThis.StarGestureTracker = class StarGestureTracker {
 
 // Primary filming gestures: deliberate poses, directional motion and two-hand heart.
 globalThis.FilmingGestureTracker = class FilmingGestureTracker {
-    constructor(){this.candidate=null;this.since=0;this.committed=null;this.history=[];this.blockOpen=false;this.cooldownUntil=0;this.heartUntil=0;this.blossomUntil=0;this.fireworksUntil=0;}
+    constructor(){this.candidate=null;this.since=0;this.committed=null;this.history=[];this.blockOpen=false;this.cooldownUntil=0;this.heartUntil=0;this.blossomUntil=0;this.fireworksUntil=0;this.lastDoublePeace=-Infinity;this.doublePeaceFrames=0;this.lastTwoHands=-Infinity;this.pairSession=false;this.absentSince=null;}
     profile(lm){
         const d=(a,b)=>Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);
         const palm=Math.max(d(0,9),d(5,17),.001);
         const fingers=[5,9,13,17].map(i=>d(0,i+3)>d(0,i+1)*1.15),extended=fingers.filter(Boolean).length;
         const compact=[8,12,16,20].every(i=>d(0,i)/palm<1.3);
-        return {lm,palm,fist:compact&&extended<=1&&d(4,8)/palm<.65,open:extended===4&&d(4,8)/palm>.5,peace:fingers[0]&&fingers[1]&&!fingers[2]&&!fingers[3]&&d(8,12)/palm>.35};
+        return {lm,palm,fist:compact&&extended<=1&&d(4,8)/palm<.65,open:extended===4&&d(4,8)/palm>.5,peace:d(5,8)>d(5,6)*1.55&&d(9,12)>d(9,10)*1.55&&(!fingers[2]||d(13,16)<d(13,14)*1.4)&&(!fingers[3]||d(17,20)<d(17,18)*1.5)&&d(8,12)/palm>.35};
     }
     isHeart(hands){
         if(hands.length!==2)return false;
@@ -72,15 +72,32 @@ globalThis.FilmingGestureTracker = class FilmingGestureTracker {
     }
     update(landmarks,now){
         const hands=(landmarks||[]).map(lm=>this.profile(lm));
-        if(!hands.length){this.candidate=null;this.committed=null;this.history=[];this.blockOpen=false;return {name:'none',progress:0,action:null};}
+        if(!hands.length){
+            if(this.absentSince===null)this.absentSince=now;
+            if(now-this.absentSince>=350)this.pairSession=false;
+            this.candidate=null;this.committed=null;this.history=[];this.blockOpen=false;return {name:'none',progress:0,action:null};
+        }
+        if(this.absentSince!==null&&now-this.absentSince>=350)this.pairSession=false;
+        this.absentSince=null;
+        // Keep a confirmed pair through short detector dropouts, without falling back to flowers.
+        if(hands.length===2){
+            this.lastTwoHands=now;this.blossomUntil=0;
+            if(hands.some(h=>h.peace))this.pairSession=true;
+            if(hands.every(h=>h.peace)){
+                if(now-this.lastDoublePeace>350)this.doublePeaceFrames=0;
+                this.lastDoublePeace=now;this.doublePeaceFrames++;
+            }
+        }
+        const recentDouble=now-this.lastDoublePeace<=350&&hands.some(h=>h.peace);
         let name='neutral';
-        if(hands.some(h=>h.fist)){name='fist';this.blockOpen=false;this.history=[];}
+        if(hands.some(h=>h.fist)){name='fist';this.blockOpen=false;this.history=[];this.lastDoublePeace=-Infinity;this.doublePeaceFrames=0;}
         else if(now<this.heartUntil)return {name:'heart',progress:1,action:null};
-        else if(hands.length===2&&hands.every(h=>h.peace)){name='celebrate';this.blockOpen=false;this.history=[];}
+        else if(recentDouble){name='celebrate';this.blockOpen=false;this.history=[];}
         else if(now<this.fireworksUntil)return {name:'celebrate',progress:1,action:null};
         else if(now<this.blossomUntil)return {name:'peace',progress:1,action:null};
         else if(this.isHeart(hands)){name='heart';this.blockOpen=false;this.history=[];}
-        else if(hands.length===1&&hands[0].peace){name='peace';this.blockOpen=false;this.history=[];}
+        else if(hands.some(h=>h.peace)&&(this.pairSession||hands.length===2)){name='pair-wait';this.history=[];}
+        else if(hands.length===1&&hands[0].peace&&now-this.lastTwoHands>900){name='peace';this.blockOpen=false;this.history=[];}
         else {
             const open=hands.find(h=>h.open);
             if(open){
@@ -99,15 +116,15 @@ globalThis.FilmingGestureTracker = class FilmingGestureTracker {
             }else {this.history=[];this.blockOpen=false;}
         }
         if(name!==this.candidate){this.candidate=name;this.since=now;}
-        const duration={fist:350,open:450,heart:650,peace:450,celebrate:450}[name]||0;
+        const duration={fist:350,open:450,heart:650,peace:650,celebrate:450}[name]||0;
         const progress=duration?Math.min(1,(now-this.since)/duration):0;
         let action=null;
-        if(duration&&progress===1&&this.committed!==name){
+        if(duration&&progress===1&&this.committed!==name&&(name!=='celebrate'||this.doublePeaceFrames>=2)){
             this.committed=name;action={fist:'TREE',open:'FLOAT',heart:'HEART',peace:'BLOSSOM',celebrate:'FIREWORKS'}[name];
             if(action==='HEART')this.heartUntil=now+2500;
             if(action==='BLOSSOM')this.blossomUntil=now+3000;
             if(action==='FIREWORKS'){this.fireworksUntil=now+4000;this.blossomUntil=0;}
-            if(action==='TREE'){this.heartUntil=0;this.blossomUntil=0;this.fireworksUntil=0;}
+            if(action==='TREE'){this.heartUntil=0;this.blossomUntil=0;this.fireworksUntil=0;this.pairSession=false;this.lastTwoHands=-Infinity;}
         }else if(name==='neutral'&&!this.blockOpen)this.committed=null;
         return {name,progress,action};
     }

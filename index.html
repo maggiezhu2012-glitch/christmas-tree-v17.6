@@ -203,6 +203,7 @@
 
         // Clean Database Name
 const DB_NAME = "GrandTreeDB_v17_Clean"; 
+        const MUSIC_REVISION = 'jingle-bells-20261204';
         const EXPORTED_DATA = null;
 
         let CONFIG = {
@@ -226,11 +227,11 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         function loadPhotosFromDB(){if(EXPORTED_DATA) return Promise.resolve(EXPORTED_DATA.photos || []); if(!db)return Promise.resolve([]); return new Promise(r=>{db.transaction('photos',"readonly").objectStore('photos').getAll().onsuccess=e=>r(e.target.result)});}
         function deletePhotoFromDB(i){if(db)db.transaction('photos',"readwrite").objectStore('photos').delete(i);}
         function clearPhotosDB(){if(db)db.transaction('photos',"readwrite").objectStore('photos').clear();}
-        function saveMusicToDB(b){if(!db)return;const t=db.transaction('music',"readwrite");t.objectStore('music').put({id:'bgm',data:b});}
-        function loadMusicFromDB(){if(EXPORTED_DATA && EXPORTED_DATA.music) return Promise.resolve(dataURLtoBlob(EXPORTED_DATA.music)); if(!db)return Promise.resolve(null);return new Promise(r=>{db.transaction('music',"readonly").objectStore('music').get('bgm').onsuccess=e=>r(e.target.result?e.target.result.data:null)});}
+        function saveMusicToDB(b){if(!db)return;const t=db.transaction('music',"readwrite");t.objectStore('music').put({id:'bgm',data:b,revision:MUSIC_REVISION});}
+        function loadMusicFromDB(){if(EXPORTED_DATA && EXPORTED_DATA.music) return Promise.resolve(dataURLtoBlob(EXPORTED_DATA.music)); if(!db)return Promise.resolve(null);return new Promise(r=>{db.transaction('music',"readonly").objectStore('music').get('bgm').onsuccess=e=>{const saved=e.target.result;r(saved&&saved.revision===MUSIC_REVISION?saved.data:null);}});}
         function dataURLtoBlob(dataurl) { var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n); while(n--){ u8arr[n] = bstr.charCodeAt(n); } return new Blob([u8arr], {type:mime}); }
 
-        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, treeTopStar, bgmAudio=new Audio(); bgmAudio.loop=true; bgmAudio.src="assets/christmas-bells.wav"; bgmAudio.volume=0.5; let isMusicPlaying=false;
+        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, treeTopStar, bgmAudio=new Audio(); bgmAudio.loop=true; bgmAudio.src="assets/jingle-bells.mp3?v=jingle-bells-1"; bgmAudio.volume=0.5; let isMusicPlaying=false;
         bgmAudio.addEventListener('play', () => { isMusicPlaying=true; updatePlayBtnUI(true); });
         bgmAudio.addEventListener('pause', () => { isMusicPlaying=false; updatePlayBtnUI(false); });
 

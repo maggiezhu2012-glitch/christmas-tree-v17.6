@@ -23,3 +23,9 @@ test('two extended fingers touching cannot accidentally bloom',()=>{const lm=pea
 test('scissors cannot interrupt the heart hold',()=>{const g=tracker();hold(g,heartHands());assert.deepEqual(hold(g,[peaceHand()],900,1000),[]);});
 test('ordinary palm changes cannot cut the three-second blossom finale short',()=>{const g=tracker();hold(g,[peaceHand()]);assert.deepEqual(hold(g,[hand('open')],900,1000),[]);});
 test('a deliberate fist can end the blossom finale early',()=>{const g=tracker();hold(g,[peaceHand()]);assert.deepEqual(hold(g,[hand('fist')],900),['TREE']);});
+function doublePeace(scale=1){return [-.23,.23].map(dx=>peaceHand(scale).map(p=>({...p,x:p.x+dx})));}
+test('both hands making scissors trigger fireworks once',()=>assert.deepEqual(hold(tracker(),doublePeace(),0,5000),['FIREWORKS']));
+test('a single scissors and an open palm do not trigger fireworks',()=>assert.ok(!hold(tracker(),[peaceHand(),hand('open',.2)]).includes('FIREWORKS')));
+test('adding the second scissors can upgrade the blossom finale',()=>{const g=tracker();hold(g,[peaceHand()]);assert.deepEqual(hold(g,doublePeace(),900),['FIREWORKS']);});
+test('a clear fist can stop fireworks',()=>{const g=tracker();hold(g,doublePeace());assert.deepEqual(hold(g,[hand('fist')],900),['TREE']);});
+test('both scissors recognize at smaller mobile hand scale',()=>assert.deepEqual(hold(tracker(),doublePeace(.35)),['FIREWORKS']));

@@ -14,7 +14,7 @@ export function createFilmingVisuals(THREE,scene,mainGroup,config){
     }
     geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
     const strand=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xf4cf85,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
-    const lights=new THREE.Points(geometry,new THREE.PointsMaterial({map:glow,size:.65,vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    const lights=new THREE.Points(geometry,new THREE.PointsMaterial({map:glow,size:.32,vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
     lights.frustumCulled=false;strand.frustumCulled=false;const group=new THREE.Group();group.name='filming-light-strand';group.add(strand,lights);mainGroup.add(group);
     const heartCanvas=document.createElement('canvas');heartCanvas.width=256;heartCanvas.height=256;
     const ctx=heartCanvas.getContext('2d'),warm=ctx.createLinearGradient(0,38,0,225);
@@ -32,7 +32,7 @@ export function createFilmingVisuals(THREE,scene,mainGroup,config){
         group,heartGroup,
         triggerHeart(time){heartStart=time;},
         update(dt,time,mode){
-            const formed=mode==='TREE'||mode==='FLOAT'||mode==='HEART'||mode==='BLOSSOM';
+            const formed=mode==='TREE'||mode==='FLOAT'||mode==='HEART'||mode==='BLOSSOM'||mode==='FIREWORKS';
             const weight=1-Math.exp(-dt*2.8),position=geometry.getAttribute('position'),color=geometry.getAttribute('color');
             for(let i=0;i<count;i++){
                 const t=i/(count-1),angle=t*Math.PI*5.2+time*.2;

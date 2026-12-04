@@ -43,3 +43,16 @@
 
 #gesture-guide{transition:opacity .15s}
 #gesture-guide.effect-running{opacity:0;pointer-events:none}
+
+/* Quiet shooting view; settings remain available without covering the scene. */
+.shooting-view:not(.settings-open) #left-sidebar,.shooting-view:not(.settings-open) .bottom-left-panel{visibility:hidden;opacity:0;pointer-events:none}
+.shooting-view #gesture-guide,.shooting-view #live-hand,.shooting-view #gesture-hint,.shooting-view #mobile-bar{display:none!important}
+.shooting-view.settings-open #gesture-guide,.shooting-view.settings-open #live-hand{display:block!important}
+.shooting-view:not(.settings-open) #webcam-wrapper{display:none}
+.shooting-view:not(.settings-open) #fs-btn,.shooting-view:not(.settings-open) #music-ready,.shooting-view:not(.settings-open) #record-status{display:none}
+.shooting-view:not(.settings-open) #record-controls button{min-width:100px}
+.shooting-view #top-right-controls{transition:opacity .25s}
+.shooting-view:not(.settings-open):not(.controls-awake) #top-right-controls{opacity:0}
+.shooting-view #top-right-controls:hover,.shooting-view #top-right-controls:focus-within{opacity:1;pointer-events:auto}
+.shooting-view.recording-clean #left-sidebar,.shooting-view.recording-clean .bottom-left-panel,.shooting-view.recording-clean #gesture-guide,.shooting-view.recording-clean #live-hand,.shooting-view.recording-clean #webcam-wrapper{display:none!important}
+.recording-clean #toggle-ui-btn{display:none}

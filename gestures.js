@@ -123,7 +123,7 @@ globalThis.FilmingGestureTracker = class FilmingGestureTracker {
             this.committed=name;action={fist:'TREE',open:'FLOAT',heart:'HEART',peace:'BLOSSOM',celebrate:'FIREWORKS'}[name];
             if(action==='HEART')this.heartUntil=now+2500;
             if(action==='BLOSSOM')this.blossomUntil=now+3000;
-            if(action==='FIREWORKS'){this.fireworksUntil=now+4000;this.blossomUntil=0;}
+            if(action==='FIREWORKS'){this.fireworksUntil=now+8000;this.blossomUntil=0;}
             if(action==='TREE'){this.heartUntil=0;this.blossomUntil=0;this.fireworksUntil=0;this.pairSession=false;this.lastTwoHands=-Infinity;}
         }else if(name==='neutral'&&!this.blockOpen)this.committed=null;
         return {name,progress,action};

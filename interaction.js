@@ -64,6 +64,10 @@ export function createInteraction(app) {
     function updateGestureFeedback(value) { feedback=value; }
     function setStatus(text) { status.textContent=text; }
     function setupInteraction() {
+        document.body.classList.add('shooting-view','controls-awake');
+        let idleTimer;
+        const wakeControls=()=>{document.body.classList.add('controls-awake');clearTimeout(idleTimer);idleTimer=setTimeout(()=>document.body.classList.remove('controls-awake'),2500);};
+        ['pointermove','pointerdown','keydown','focusin'].forEach(event=>document.addEventListener(event,wakeControls,{passive:true}));wakeControls();
         const panel=document.createElement('section'); panel.id='gesture-guide';panel.setAttribute('aria-label','手势操作示范');
         panel.innerHTML=`<div class="guide-heading"><span>跟着线稿做手势</span><button id="guide-toggle" type="button" aria-expanded="true">收起</button></div>
           <div class="gesture-cards">${POSES.map(([pose,title,sub])=>`<div class="gesture-card" data-pose="${pose}"><canvas width="150" height="150" aria-label="${title}示范"></canvas><b>${title}</b><small>${sub}</small></div>`).join('')}</div>
@@ -74,12 +78,14 @@ export function createInteraction(app) {
         document.body.appendChild(live);liveCanvas=live.querySelector('canvas');
         $('guide-toggle').onclick=()=>{const hidden=guide.classList.toggle('collapsed');$('guide-toggle').textContent=hidden?'展开':'收起';$('guide-toggle').setAttribute('aria-expanded',String(!hidden));};
         const controls=document.createElement('div');controls.id='record-controls';
-        controls.innerHTML='<button id="music-ready" class="elegant-btn glass-panel">♫ 播放圣诞音乐</button><button id="record-start" class="elegant-btn glass-panel">● 开始录制</button><div id="record-status" role="status">录制包含音乐与手势线稿</div>';
+        controls.innerHTML='<button id="music-ready" class="elegant-btn glass-panel">♫ 播放音乐</button><button id="record-start" class="elegant-btn glass-panel">● 开始录制</button><div id="record-status" role="status">录制包含音乐 · 纯画面</div>';
         $('top-right-controls').appendChild(controls);button=$('record-start');status=$('record-status');musicButton=$('music-ready');
         button.onclick=()=>{if(starting){starting=false;return;}if(recorder&&recorder.state==='recording')stopRecording();else startRecording();};
         musicButton.onclick=()=>app.playMusic();
+        $('music-input').addEventListener('change',e=>{const file=e.target.files[0];if(file){musicButton.title=file.name;setStatus(`音乐：${file.name}`);}});
+        document.addEventListener('keydown',e=>{if(e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.code==='KeyR'){e.preventDefault();button.click();}if(e.code==='Escape'){if(starting){starting=false;}else if(recorder&&recorder.state==='recording')stopRecording();else app.closeSettings();}});
         app.audio.addEventListener('play',()=>{musicButton.textContent='♫ 暂停音乐';});
-        app.audio.addEventListener('pause',()=>{musicButton.textContent='♫ 播放圣诞音乐';});
+        app.audio.addEventListener('pause',()=>{musicButton.textContent='♫ 播放音乐';});
         const dialog=document.createElement('dialog');dialog.id='record-result';
         dialog.innerHTML='<h2>录制已完成</h2><p id="record-details"></p><video controls playsinline></video><div class="result-actions"><a class="elegant-btn" id="record-download">下载视频</a><button class="elegant-btn" id="record-close">返回继续操作</button></div>';
         document.body.appendChild(dialog);$('record-close').onclick=()=>dialog.close();
@@ -119,26 +125,13 @@ export function createInteraction(app) {
             ctx.save();ctx.translate((rect.x+rect.width/2)*sx,(rect.y+rect.height/2)*sy);ctx.scale(sx,sy);
             ctx.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=style.color;ctx.fillText(el.textContent,0,0);ctx.restore();
         }
-        const unit=c.width/1920, bottom=c.height-28*unit, cw=132*unit,ch=192*unit;
-        ctx.save();if(app.isLightActive())ctx.globalAlpha=.2;
-        POSES.forEach(([pose,title,sub],i)=>{
-            const x=c.width/2+(i-POSES.length/2)*(cw+12*unit),y=bottom-ch;
-            ctx.fillStyle='rgba(12,15,16,.85)';ctx.fillRect(x,y,cw,ch);
-            drawGestureDemo(ctx,pose,time,x+20*unit,y+12*unit,cw-40*unit,112*unit);
-            ctx.fillStyle='#d4e7ff';ctx.textAlign='center';ctx.font=`${18*unit}px sans-serif`;
-            ctx.fillText(title,x+cw/2,y+148*unit);ctx.font=`${14*unit}px sans-serif`;ctx.fillText(sub,x+cw/2,y+172*unit);
-        });
-        ctx.restore();
-        const hw=270*unit,hh=220*unit,hx=c.width-hw-28*unit,hy=bottom-hh;
-        ctx.fillStyle='rgba(12,15,16,.9)';ctx.fillRect(hx,hy,hw,hh);
-        const hands=app.getLandmarks();(hands.length?hands:[demoHand('open',time)]).forEach(lm=>drawHandSkeleton(ctx,lm,hx+35*unit,hy+12*unit,hw-70*unit,hh-55*unit,!!hands.length,hands.length?'#d4e7ff':'#4c5873'));
-        ctx.fillStyle='#d4e7ff';ctx.font=`${16*unit}px sans-serif`;ctx.textAlign='center';ctx.fillText(LABELS[feedback.name],hx+hw/2,hy+hh-16*unit);
+        const unit=c.width/1920;
         if(countdown){ctx.fillStyle='#e9e5ff';ctx.font=`${130*unit}px sans-serif`;ctx.fillText(String(countdown),c.width/2,c.height/2);}
     }
 
     async function startRecording() {
         const renderer=app.getRenderer();if(!renderer)return;
-        starting=true;button.textContent='取消倒计时';
+        starting=true;button.textContent='取消倒计时';app.closeSettings();
         try {
             const portrait=window.innerHeight>window.innerWidth;
             recordCanvas=document.createElement('canvas');recordCanvas.width=portrait?1080:1920;recordCanvas.height=portrait?1920:1080;
@@ -147,7 +140,7 @@ export function createInteraction(app) {
             renderer.setPixelRatio(Math.max(savedRatio,Math.min(ratio,3)));app.getComposer().setPixelRatio(renderer.getPixelRatio());
             if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();audioSource=audioContext.createMediaElementSource(app.audio);audioDestination=audioContext.createMediaStreamDestination();audioSource.connect(audioContext.destination);audioSource.connect(audioDestination);}
             await audioContext.resume();await app.audio.play();
-            for(let n=3;n>0&&starting;n--){countdown=n;setStatus(`准备录制 ${n} · 先把手放入镜头`);await new Promise(resolve=>setTimeout(resolve,1000));}
+            for(let n=3;n>0&&starting;n--){countdown=n;button.textContent=`取消（${n}）`;setStatus(`准备录制 ${n} · 先把手放入镜头`);await new Promise(resolve=>setTimeout(resolve,1000));}
             countdown=0;
             if(!starting){releaseRecording();return;}
             stream=recordCanvas.captureStream(30);
@@ -168,18 +161,19 @@ export function createInteraction(app) {
                 const link=$('record-download');link.href=resultURL;link.download=`圣诞树-${new Date().toISOString().replace(/[:.]/g,'-')}.${type.includes('mp4')?'mp4':'webm'}`;
                 setStatus('录制完成 · 可回放、下载');dialog.showModal();
             };
-            recorder.start(1000);starting=false;started=performance.now();button.textContent='■ 停止并预览';button.classList.add('recording');
-            timer=setInterval(()=>{const s=Math.floor((performance.now()-started)/1000);setStatus(`正在录制 ${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')} · 含音乐和线稿`);},250);
+            recorder.start(1000);document.body.classList.add('recording-clean');button.blur();starting=false;started=performance.now();button.textContent='■ 停止并预览';button.classList.add('recording');
+            timer=setInterval(()=>{const s=Math.floor((performance.now()-started)/1000);setStatus(`正在录制 ${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')} · 含音乐 · 纯画面`);},250);
         } catch(error) {starting=false;releaseRecording();setStatus(`录制未开始：${error.message}。请检查音乐后重试`);}
     }
 
     function stopRecording() {if(recorder&&recorder.state==='recording'){button.disabled=true;button.textContent='正在生成视频…';recorder.stop();}}
     function releaseRecording() {
+        document.body.classList.remove('recording-clean');
         clearInterval(timer);timer=null;countdown=0;
         if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
         if(savedRatio!==null){app.getRenderer().setPixelRatio(savedRatio);app.getComposer().setPixelRatio(savedRatio);savedRatio=null;}
         recordCanvas=null;button.disabled=false;button.textContent='● 开始录制';button.classList.remove('recording');
-        setStatus('录制包含音乐与手势线稿');
+        setStatus('录制包含音乐 · 纯画面');
     }
     return {setupInteraction,renderInteraction,updateGestureFeedback,drawHandSkeleton};
 }

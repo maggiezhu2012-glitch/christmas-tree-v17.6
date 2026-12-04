@@ -34,7 +34,7 @@ const root=path.join(__dirname,'..');
   await pose([peaceHand()],8600,800);assert.equal(await mode(),'TREE','Holding scissors must not retrigger');
   await feed([],9600);await pose([peaceHand()],9700,900);assert.equal(await mode(),'BLOSSOM');await pose([hand('fist')],10800,400);assert.equal(await mode(),'TREE','Fist must return from blossoms');
   await feed([],11200);const both=[-.23,.23].map(dx=>peaceHand().map(p=>({...p,x:p.x+dx})));await pose(both,11400,600);assert.equal(await mode(),'FIREWORKS');await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>window.__film.fireworks),true);
-  const light=await page.evaluate(()=>window.__film.fireworkCover());assert.ok(light>100,'Firework bursts must contain bright visible sparks');await page.screenshot({path:path.join(root,'qa',mobile?'fireworks-mobile.png':'fireworks-desktop.png')});await page.evaluate(()=>window.__film.resume());await page.waitForTimeout(4300);assert.equal(await mode(),'TREE');assert.equal(await page.evaluate(()=>window.__film.fireworks),false);
+  const light=await page.evaluate(()=>window.__film.fireworkCover());assert.ok(light>100,'Firework bursts must contain bright visible sparks');await page.screenshot({path:path.join(root,'qa',mobile?'fireworks-mobile.png':'fireworks-desktop.png')});await page.evaluate(()=>window.__film.resume());await page.waitForTimeout(8300);assert.equal(await mode(),'TREE');assert.equal(await page.evaluate(()=>window.__film.fireworks),false);
   assert.equal(await page.locator('.gesture-card').count(),4);assert.deepEqual(errors,[]);console.log(mobile?'Mobile':'Desktop','filming sequence passed',floating);await page.close();
  }
  }finally{await browser.close();}

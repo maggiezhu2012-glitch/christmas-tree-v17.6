@@ -13,7 +13,7 @@ export function createFilmingVisuals(THREE,scene,mainGroup,config){
         positions.set(scatter.toArray(),i*3);seeds.push(scatter);
     }
     geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
-    const strand=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0x9fc9ff,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    const strand=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xf4cf85,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
     const lights=new THREE.Points(geometry,new THREE.PointsMaterial({map:glow,size:.65,vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
     lights.frustumCulled=false;strand.frustumCulled=false;const group=new THREE.Group();group.name='filming-light-strand';group.add(strand,lights);mainGroup.add(group);
     const heartCanvas=document.createElement('canvas');heartCanvas.width=256;heartCanvas.height=256;
@@ -32,7 +32,7 @@ export function createFilmingVisuals(THREE,scene,mainGroup,config){
         group,heartGroup,
         triggerHeart(time){heartStart=time;},
         update(dt,time,mode){
-            const formed=mode==='TREE'||mode==='FLOAT'||mode==='HEART';
+            const formed=mode==='TREE'||mode==='FLOAT'||mode==='HEART'||mode==='BLOSSOM';
             const weight=1-Math.exp(-dt*2.8),position=geometry.getAttribute('position'),color=geometry.getAttribute('color');
             for(let i=0;i<count;i++){
                 const t=i/(count-1),angle=t*Math.PI*5.2+time*.2;
@@ -45,8 +45,8 @@ export function createFilmingVisuals(THREE,scene,mainGroup,config){
                 position.setXYZ(i,position.getX(i)+(x-position.getX(i))*weight,position.getY(i)+(y-position.getY(i))*weight,position.getZ(i)+(z-position.getZ(i))*weight);
                 const pulse=.32+.42*Math.pow(.5+.5*Math.sin(t*16-time*1.1),2);
                 const strength=mode==='HEART'?pulse*(1+.12*Math.sin((time-heartStart)*4.1)):pulse;
-                const pink=.5+.5*Math.sin(t*Math.PI*4+time*.25);
-                color.setXYZ(i,strength*(.5+.8*pink),strength*(1.05-.4*pink),strength*1.5);
+                const silver=.5+.5*Math.sin(t*Math.PI*4+time*.25);
+                color.setXYZ(i,strength*1.35,strength*(.86+.25*silver),strength*(.4+.55*silver));
             }
             position.needsUpdate=true;color.needsUpdate=true;
             const opacity=formed?(mode==='FLOAT'?.12:.21):0;

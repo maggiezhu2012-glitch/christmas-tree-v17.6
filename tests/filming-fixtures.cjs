@@ -11,3 +11,10 @@ function heartHands(scale=1){
  return [a,b].map(lm=>lm.map(p=>({x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale,z:0})));
 }
 module.exports={hand,heartHands};
+function peaceHand(scale=1){
+ const lm=hand('fist');
+ for(const i of [5,9]){lm[i+2].y=.25;lm[i+3].y=.15;}
+ lm[8].x=.37;lm[12].x=.56;
+ return lm.map(p=>({x:.5+(p.x-.5)*scale,y:.5+(p.y-.5)*scale,z:0}));
+}
+module.exports.peaceHand=peaceHand;

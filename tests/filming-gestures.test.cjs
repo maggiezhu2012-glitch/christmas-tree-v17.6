@@ -15,3 +15,11 @@ test('one curved hand or two ordinary palms cannot trigger a heart',()=>{assert.
 test('clear fist takes priority during the heart hold',()=>{const g=tracker();hold(g,heartHands());assert.deepEqual(hold(g,[hand('fist')],900),['TREE']);});
 test('a wave cannot interrupt the heart finale hold',()=>{const g=tracker();hold(g,heartHands());assert.deepEqual(wave(g,900),[]);});
 test('slow mobile-frame-rate input still recognizes a stable heart',()=>assert.deepEqual(hold(tracker(),heartHands(),0,1200,140),['HEART']));
+const {peaceHand}=require('./filming-fixtures.cjs');
+test('a stable scissors gesture blooms once until the hand changes',()=>assert.deepEqual(hold(tracker(),[peaceHand()],0,4000),['BLOSSOM']));
+test('a brief scissors frame cannot bloom',()=>{const g=tracker();assert.equal(g.update([peaceHand()],0).action,null);assert.deepEqual(hold(g,[hand('fist')],100),['TREE']);});
+test('scissors recognize at mobile distance',()=>{for(const s of [.35,1.3])assert.deepEqual(hold(tracker(),[peaceHand(s)]),['BLOSSOM']);});
+test('two extended fingers touching cannot accidentally bloom',()=>{const lm=peaceHand();lm[8].x=lm[12].x;assert.ok(!hold(tracker(),[lm]).includes('BLOSSOM'));});
+test('scissors cannot interrupt the heart hold',()=>{const g=tracker();hold(g,heartHands());assert.deepEqual(hold(g,[peaceHand()],900,1000),[]);});
+test('ordinary palm changes cannot cut the three-second blossom finale short',()=>{const g=tracker();hold(g,[peaceHand()]);assert.deepEqual(hold(g,[hand('open')],900,1000),[]);});
+test('a deliberate fist can end the blossom finale early',()=>{const g=tracker();hold(g,[peaceHand()]);assert.deepEqual(hold(g,[hand('fist')],900),['TREE']);});

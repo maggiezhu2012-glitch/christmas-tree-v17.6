@@ -51,3 +51,58 @@ globalThis.StarGestureTracker = class StarGestureTracker {
         return null;
     }
 };
+
+// Primary filming gestures: deliberate poses, directional motion and two-hand heart.
+globalThis.FilmingGestureTracker = class FilmingGestureTracker {
+    constructor(){this.candidate=null;this.since=0;this.committed=null;this.history=[];this.blockOpen=false;this.cooldownUntil=0;this.heartUntil=0;}
+    profile(lm){
+        const d=(a,b)=>Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);
+        const palm=Math.max(d(0,9),d(5,17),.001);
+        const extended=[5,9,13,17].filter(i=>d(0,i+3)>d(0,i+1)*1.15).length;
+        const compact=[8,12,16,20].every(i=>d(0,i)/palm<1.3);
+        return {lm,palm,fist:compact&&extended<=1&&d(4,8)/palm<.65,open:extended===4&&d(4,8)/palm>.5};
+    }
+    isHeart(hands){
+        if(hands.length!==2)return false;
+        const [a,b]=hands,palm=(a.palm+b.palm)/2;
+        const gap=i=>Math.hypot(a.lm[i].x-b.lm[i].x,a.lm[i].y-b.lm[i].y)/palm;
+        const top=(a.lm[8].y+b.lm[8].y)/2,bottom=(a.lm[4].y+b.lm[4].y)/2;
+        return gap(4)<.42&&gap(8)<.5&&bottom-top>palm*.35&&Math.abs(a.lm[9].x-b.lm[9].x)>palm*.8&&
+            hands.every(h=>Math.hypot(h.lm[4].x-h.lm[8].x,h.lm[4].y-h.lm[8].y)>h.palm*.6&&h.lm[8].y>h.lm[6].y+h.palm*.1);
+    }
+    update(landmarks,now){
+        const hands=(landmarks||[]).map(lm=>this.profile(lm));
+        if(!hands.length){this.candidate=null;this.committed=null;this.history=[];this.blockOpen=false;return {name:'none',progress:0,action:null};}
+        let name='neutral';
+        if(hands.some(h=>h.fist)){name='fist';this.blockOpen=false;this.history=[];}
+        else if(now<this.heartUntil)return {name:'heart',progress:1,action:null};
+        else if(this.isHeart(hands)){name='heart';this.blockOpen=false;this.history=[];}
+        else {
+            const open=hands.find(h=>h.open);
+            if(open){
+                const point={x:open.lm[9].x,y:open.lm[9].y,t:now};
+                const previous=this.history.at(-1);
+                this.history.push(point);this.history=this.history.filter(p=>now-p.t<=420);
+                const first=this.history[0],elapsed=now-first.t,dx=point.x-first.x,dy=point.y-first.y;
+                let travel=0;for(let i=1;i<this.history.length;i++)travel+=Math.abs(this.history[i].x-this.history[i-1].x);
+                const swipe=hands.length===1&&elapsed>=120&&Math.abs(dx)>open.palm*.9&&Math.abs(dy)<Math.max(open.palm*.4,Math.abs(dx)*.5)&&Math.abs(dx)/Math.max(travel,.001)>.82&&Math.abs(dx)/open.palm/(elapsed/1000)>2;
+                if(swipe&&now>=this.cooldownUntil){
+                    this.cooldownUntil=now+900;this.blockOpen=true;this.candidate='open';this.committed='open';this.since=now;this.history=[];
+                    return {name:'swipe',progress:1,action:'SCATTER'};
+                }
+                const speed=previous?Math.hypot(point.x-previous.x,point.y-previous.y)/open.palm/Math.max((now-previous.t)/1000,.001):0;
+                if(!this.blockOpen&&now>=this.cooldownUntil&&speed<.7)name='open';
+            }else {this.history=[];this.blockOpen=false;}
+        }
+        if(name!==this.candidate){this.candidate=name;this.since=now;}
+        const duration={fist:350,open:450,heart:650}[name]||0;
+        const progress=duration?Math.min(1,(now-this.since)/duration):0;
+        let action=null;
+        if(duration&&progress===1&&this.committed!==name){
+            this.committed=name;action={fist:'TREE',open:'FLOAT',heart:'HEART'}[name];
+            if(action==='HEART')this.heartUntil=now+2500;
+            if(action==='TREE')this.heartUntil=0;
+        }else if(name==='neutral'&&!this.blockOpen)this.committed=null;
+        return {name,progress,action};
+    }
+};

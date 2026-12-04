@@ -15,7 +15,7 @@ function point(x=0,y=0){
  await page.route('http://127.0.0.1:8123/',route=>{
   let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   html=html.replace('            initMediaPipe();','            // QA supplies landmark fixtures instead of the camera model.');
-  html=html.replace('const now=performance.now();\n            const result','const now=window.__gestureTime ?? performance.now();\n            const result');
+  html=html.replace('            const now=performance.now();','            const now=window.__gestureTime ?? performance.now();');
   html=html.replace('function animate() {','function animate() { if(window.__freeze)return;');
   html=html.replace('        init();','        window.__starCheck={feed:processGestures,get star(){return treeTopStar;},get trail(){return starSweep;},get camera(){return camera;},frameAt:(seconds)=>{window.__freeze=true;starSweep.visible=true;starSweepStarted=clock.elapsedTime;updateStarMagic(starSweepStarted+seconds);composer.render();renderInteraction(clock.elapsedTime);},resume:()=>{window.__freeze=false;animate();}}; init();');
   route.fulfill({contentType:'text/html',body:html});
@@ -39,7 +39,7 @@ function point(x=0,y=0){
  await page.evaluate(()=>window.__starCheck.resume());await page.waitForTimeout(2100);assert.equal(await page.evaluate(()=>window.__starCheck.trail.visible),false);
  await page.setViewportSize({width:390,height:844});await page.reload({waitUntil:'networkidle'});await page.locator('#loader').waitFor({state:'detached'});
  await feed(point(),0);await feed(point(),250);await feed(point(0,.1),350);await feed(point(),500);await page.waitForTimeout(1500);
- const mobileSpacing=await page.evaluate(()=>{const {star,camera}=window.__starCheck;star.geometry.computeBoundingBox();const tip=star.localToWorld(star.geometry.boundingBox.max.clone()).project(camera);return {bottom:document.querySelector('#display-line2').getBoundingClientRect().bottom,top:(1-tip.y)*innerHeight/2};});console.log('Mobile spacing',mobileSpacing);assert.ok(mobileSpacing.bottom+4<mobileSpacing.top);await page.screenshot({path:path.join(root,'qa/star-mobile.png')});assert.equal(await page.locator('.gesture-card').count(),5);
+ const mobileSpacing=await page.evaluate(()=>{const {star,camera}=window.__starCheck;star.geometry.computeBoundingBox();const tip=star.localToWorld(star.geometry.boundingBox.max.clone()).project(camera);return {bottom:document.querySelector('#display-line2').getBoundingClientRect().bottom,top:(1-tip.y)*innerHeight/2};});console.log('Mobile spacing',mobileSpacing);assert.ok(mobileSpacing.bottom+4<mobileSpacing.top);await page.screenshot({path:path.join(root,'qa/star-mobile.png')});assert.equal(await page.locator('.gesture-card').count(),4);
  assert.deepEqual(errors,[]);console.log('Star gesture integration passed',turns);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

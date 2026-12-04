@@ -13,7 +13,7 @@ function point(y=0){const lm=Array.from({length:21},()=>({x:.5,y:.55}));lm[0]={x
   let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   html=html.replace('            initMediaPipe();','            // QA supplies camera landmarks.');
   html=html.replace('CONFIG.particles.count = 700;','CONFIG.particles.count = 200;').replace('CONFIG.particles.dustCount = 1000;','CONFIG.particles.dustCount = 0;').replace('CONFIG.snow.count = 600;','CONFIG.snow.count = 0;');
-  html=html.replace('const now=performance.now();\n            const result','const now=window.__gestureTime ?? performance.now();\n            const result');
+  html=html.replace('            const now=performance.now();','            const now=window.__gestureTime ?? performance.now();');
   html=html.replace('function animate() {','function animate() { if(window.__freeze)return;');
   html=html.replace('        init();',`window.__mobileCheck={feed:processGestures,get star(){return treeTopStar;},get trail(){return starSweep;},get photos(){return particleSystem.filter(p=>p.type==='PHOTO');},get state(){return STATE;},get camera(){return camera;},resume:()=>{window.__freeze=false;animate();},placeOutside:()=>{window.__freeze=true;camera.position.z=26;STATE.rotation={x:0,y:0};particleSystem.filter(p=>p.type==='PHOTO').forEach((p,i)=>p.mesh.position.set(i===0?-18:18,0,5));scene.updateMatrixWorld(true);},focused:()=>{if(!STATE.focusTarget)return null;const p=STATE.focusTarget.getWorldPosition(new THREE.Vector3()).project(camera);return {x:p.x,y:p.y,z:p.z};}};init();`);
   route.fulfill({contentType:'text/html',body:html});

@@ -1,6 +1,6 @@
 const CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
-const POSES=[['open','张开五指','粒子散开'],['fist','握紧拳头','聚成圣诞树'],['pinch','双指捏合','拉近照片'],['tap','食指轻点','或轻触画面'],['pull','食指下拉','或向下滑动']];
-const LABELS = { point:'食指轻点即可亮星星', tap:'星星亮起 · 食指向下拉', pull:'光带正沿树身向下绕行', 'pull-ready':'食指向下拉半个手掌', 'photo-empty':'请先在此设备上传照片', 'need-star':'先轻点，点亮星星', none:'把完整手掌放入镜头', neutral:'请张开五指、握拳或捏合', open:'张开 · 粒子散开', fist:'握拳 · 聚成圣诞树', pinch:'捏合 · 拉近照片' };
+const POSES=[['fist','握拳稳住','聚拢圣诞树'],['open','摊手停留','保留树形轻飘'],['swipe','横向挥手','散开漫天星光'],['heart','双手比心','爱心定格收尾']];
+const LABELS = { point:'食指轻点即可亮星星', tap:'星星亮起 · 食指向下拉', pull:'光带正沿树身向下绕行', 'pull-ready':'食指向下拉半个手掌', 'photo-empty':'请先在此设备上传照片', 'need-star':'先轻点，点亮星星', none:'漂浮星光 · 等待清晰手势', neutral:'清晰保持手势，确认后切换', open:'摊手 · 保留树形轻轻浮动', fist:'握拳 · 圣诞树聚拢', swipe:'挥手 · 漫天星光', heart:'比心彩蛋 · 定格 2.5 秒', pinch:'捏合 · 拉近照片' };
 
 function demoHand(pose, time) {
     const hand = Array.from({length:21}, () => ({x:0.5,y:0.55}));
@@ -24,6 +24,7 @@ function demoHand(pose, time) {
         const dy=pose==='pull'?.25*(cycle<.75?cycle/.75:1-(cycle-.75)/.25):.12*Math.pow(Math.max(0,Math.sin(time*3)),4);
         for(const p of hand)p.y=pose==='pull'?(p.y-.05)*.75+dy:p.y+dy;
     }
+    if(pose==='swipe')for(const p of hand)p.x+=Math.sin(time*2.6)*.13;
     return hand;
 }
 
@@ -38,7 +39,15 @@ export function drawHandSkeleton(ctx, lm, x, y, w, h, mirror=false, color='#ffe4
 }
 
 function drawGestureDemo(ctx,pose,time,x,y,w,h) {
+    if(pose==='heart'){
+        const left=demoHand('fist',0).map(p=>({x:.3+(p.x-.5)*.45,y:.75+(p.y-.8)*.55}));
+        left[0]={x:.3,y:.8};left[6]={x:.34,y:.29};left[7]={x:.43,y:.27};left[8]={x:.49,y:.39};left[4]={x:.49,y:.64};
+        drawHandSkeleton(ctx,left,x,y,w,h);drawHandSkeleton(ctx,left.map(p=>({x:1-p.x,y:p.y})),x,y,w,h);return;
+    }
     drawHandSkeleton(ctx,demoHand(pose,time),x,y,w,h);
+    if(pose==='swipe'){
+        ctx.save();ctx.strokeStyle='#ffe4a3';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.97);ctx.lineTo(x+w*.8,y+h*.97);ctx.lineTo(x+w*.72,y+h*.91);ctx.stroke();ctx.restore();
+    }
     if(pose==='pull'){
         ctx.save();ctx.strokeStyle='#ffe4a3';ctx.lineWidth=Math.max(1.5,w/65);ctx.lineCap='round';ctx.beginPath();
         ctx.moveTo(x+w*.93,y+h*.18);ctx.lineTo(x+w*.93,y+h*.8);
@@ -82,7 +91,7 @@ export function createInteraction(app) {
 
     function renderInteraction(time) {
         if(!guide)return;
-        const lm=app.getLandmarks();
+        const hands=app.getLandmarks();
         guide.classList.toggle('effect-running',app.isLightActive());
         guide.querySelectorAll('.gesture-card').forEach(card=>{
             const c=card.querySelector('canvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
@@ -90,7 +99,7 @@ export function createInteraction(app) {
             card.classList.toggle('recognized',feedback.name===card.dataset.pose&&feedback.progress===1);
         });
         const ctx=liveCanvas.getContext('2d');ctx.clearRect(0,0,320,240);
-        if(lm)drawHandSkeleton(ctx,lm,0,0,320,240,true);
+        if(hands.length)hands.forEach(lm=>drawHandSkeleton(ctx,lm,0,0,320,240,true));
         else {drawHandSkeleton(ctx,demoHand('open',time),70,10,180,210,false,'#655c43');ctx.fillStyle='#b6a98b';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('等待手掌进入镜头',160,230);}
         const text=LABELS[feedback.name];if($('gesture-feedback').textContent!==text)$('gesture-feedback').textContent=text;
         guide.querySelector('.gesture-progress i').style.width=`${feedback.progress*100}%`;
@@ -113,7 +122,7 @@ export function createInteraction(app) {
         const unit=c.width/1920, bottom=c.height-28*unit, cw=132*unit,ch=192*unit;
         ctx.save();if(app.isLightActive())ctx.globalAlpha=.2;
         POSES.forEach(([pose,title,sub],i)=>{
-            const x=c.width/2+(i-2.5)*(cw+12*unit),y=bottom-ch;
+            const x=c.width/2+(i-POSES.length/2)*(cw+12*unit),y=bottom-ch;
             ctx.fillStyle='rgba(12,15,16,.85)';ctx.fillRect(x,y,cw,ch);
             drawGestureDemo(ctx,pose,time,x+20*unit,y+12*unit,cw-40*unit,112*unit);
             ctx.fillStyle='#ffe4a3';ctx.textAlign='center';ctx.font=`${18*unit}px sans-serif`;
@@ -122,7 +131,7 @@ export function createInteraction(app) {
         ctx.restore();
         const hw=270*unit,hh=220*unit,hx=c.width-hw-28*unit,hy=bottom-hh;
         ctx.fillStyle='rgba(12,15,16,.9)';ctx.fillRect(hx,hy,hw,hh);
-        const lm=app.getLandmarks();drawHandSkeleton(ctx,lm||demoHand('open',time),hx+35*unit,hy+12*unit,hw-70*unit,hh-55*unit,!!lm,lm?'#ffe4a3':'#655c43');
+        const hands=app.getLandmarks();(hands.length?hands:[demoHand('open',time)]).forEach(lm=>drawHandSkeleton(ctx,lm,hx+35*unit,hy+12*unit,hw-70*unit,hh-55*unit,!!hands.length,hands.length?'#ffe4a3':'#655c43'));
         ctx.fillStyle='#ffe4a3';ctx.font=`${16*unit}px sans-serif`;ctx.textAlign='center';ctx.fillText(LABELS[feedback.name],hx+hw/2,hy+hh-16*unit);
         if(countdown){ctx.fillStyle='#fff1c1';ctx.font=`${130*unit}px sans-serif`;ctx.fillText(String(countdown),c.width/2,c.height/2);}
     }

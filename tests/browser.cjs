@@ -16,7 +16,7 @@ const path=require('node:path');
  await page.waitForFunction(()=>document.querySelector('#canvas-container canvas')?.width>0);
  const out=path.join(__dirname,'../qa');fs.mkdirSync(out,{recursive:true});
  console.log('Scene loaded');await page.evaluate(()=>{document.querySelector('#slider-tree').value=500;document.querySelector('#slider-dust').value=500;document.querySelector('#slider-snow-count').value=0;window.applyParticleSettings();});await page.screenshot({path:path.join(out,'desktop.png')});
- assert.equal(await page.locator('.gesture-card').count(),5);
+ assert.equal(await page.locator('.gesture-card').count(),4);
  await page.locator('#guide-toggle').click();assert.equal(await page.locator('#gesture-guide').getAttribute('class'),'collapsed');await page.locator('#guide-toggle').click();
  console.log('Guide toggles passed');await page.locator('#music-ready').click();console.log('Audio:',await page.evaluate(()=>({button:document.querySelector('#music-ready').textContent,status:document.querySelector('#record-status').textContent,audios:window.__audios.map(a=>({src:a.src,paused:a.paused,ready:a.readyState,error:a.error&&{code:a.error.code,message:a.error.message}}))})));await page.waitForFunction(()=>document.querySelector('#music-ready').textContent.includes('暂停'));
  console.log('Music playing');await page.locator('#record-start').click();await page.waitForFunction(()=>document.querySelector('#record-start').textContent.includes('停止'),{timeout:15000});

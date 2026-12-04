@@ -27,19 +27,19 @@ function app(mode='TREE') {
   const state={mode,hand:{},focusTarget:null};
   const ctx=vm.createContext({STATE:state,starLit:false,performance:{now:()=>now},Math,
     setMode:m=>{state.mode=m;},triggerPhotoGrab:()=>{grabs++;state.mode='FOCUS';},
-    updateGestureFeedback:()=>{}});
+    updateGestureFeedback:()=>{},triggerHeartEgg:()=>{state.mode='HEART';},revealStar:()=>{}});
   const trackerPath=path.join(root,'gestures.js');
   if(fs.existsSync(trackerPath)) vm.runInContext(fs.readFileSync(trackerPath,'utf8'),ctx);
-  vm.runInContext('let handLandmarks=null,starFeedbackUntil=0,starFeedbackName="point"; const starGestureTracker=new StarGestureTracker(); const gestureTracker=globalThis.GestureTracker ? new GestureTracker() : null;\n'+fn,ctx);
-  return {state,get grabs(){return grabs;}, feed(pose,scale=1,duration=350){
+  vm.runInContext('let handLandmarks=null,starFeedbackUntil=0,starFeedbackName="point"; const filmingGestureTracker=new FilmingGestureTracker();const starGestureTracker=new StarGestureTracker(); const gestureTracker=globalThis.GestureTracker ? new GestureTracker() : null;\n'+fn,ctx);
+  return {state,get grabs(){return grabs;}, feed(pose,scale=1,duration=600){
     for(let t=0;t<=duration;t+=50){now+=50;ctx.input={landmarks:pose?[hand(pose,scale)]:[]};vm.runInContext('processGestures(input)',ctx);}
   }};
 }
 
-test('open palm scatters even when far from camera',()=>{const a=app();a.feed('open',0.3);assert.equal(a.state.mode,'SCATTER');});
+test('open palm preserves a floating tree even when far from camera',()=>{const a=app();a.feed('open',0.3);assert.equal(a.state.mode,'FLOAT');});
 test('fist gathers without being mistaken for a pinch',()=>{const a=app('SCATTER');a.feed('fist');assert.equal(a.state.mode,'TREE');assert.equal(a.grabs,0);});
 test('pinch grabs a photo at different hand sizes',()=>{for(const s of [0.3,1,1.2]){const a=app('SCATTER');a.feed('pinch',s);assert.equal(a.grabs,1);}});
 test('holding a pinch does not repeatedly grab',()=>{const a=app('SCATTER');a.feed('pinch',1,1500);assert.equal(a.grabs,1);});
 test('a single noisy open-palm frame does not switch modes',()=>{const a=app();a.feed('open',1,0);assert.equal(a.state.mode,'TREE');});
 test('fist can gather the tree while a photo is focused',()=>{const a=app('FOCUS');a.feed('fist');assert.equal(a.state.mode,'TREE');});
-test('losing the hand clears detection and preserves the scene',()=>{const a=app('SCATTER');a.feed('open');a.feed(null);assert.equal(a.state.hand.detected,false);assert.equal(a.state.mode,'SCATTER');});
+test('losing the hand clears detection and preserves the scene',()=>{const a=app('SCATTER');a.feed('open');a.feed(null);assert.equal(a.state.hand.detected,false);assert.equal(a.state.mode,'FLOAT');});
